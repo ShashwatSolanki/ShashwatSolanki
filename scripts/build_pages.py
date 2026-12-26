@@ -3,9 +3,46 @@
 import argparse
 from functools import lru_cache
 from hashlib import sha256
+from html import escape
+import json
 from pathlib import Path
 import re
 import shutil
+from string import Template
+
+
+def project_pages(source: Path, output: Path, version_html) -> None:
+    # The data literal is JSON so the static pages and the interactive index
+    # can use one catalogue without a runtime fetch or a JS build tool.
+    template = Template((source / "scripts/project.html").read_text(encoding="utf-8"))
+    script = (output / "projects.js").read_text(encoding="utf-8").strip()
+    projects = json.loads(script.removeprefix("const PROJECTS = ").removesuffix(";"))
+    keys = list(projects)
+    for i, (key, project) in enumerate(projects.items()):
+        if not re.fullmatch(r"[a-z0-9-]+", key):
+            raise ValueError(f"Invalid project slug: {key}")
+        folder = output / "projects" / key
+        folder.mkdir(parents=True)
+        flow = "".join(
+            f"<li><strong>{escape(step)}</strong><small>{escape(detail)}</small></li>"
+            for step, detail in project["flow"]
+        )
+        links = []
+        if "repo" in project:
+            links.append(f'<a href="https://github.com/ShashwatSolanki/{escape(project["repo"])}">GitHub ↗</a>')
+        if key in {"docksmith", "vedant", "finmate", "aegis", "reconai", "nqueen"}:
+            links.append(f'<a href="./#demo-{key}">Try the demo ↓</a>')
+        if key in {"docksmith", "vedant", "finmate"}:
+            links.append(f'<a href="./#note-{key}">Read my notes ↗</a>')
+        next_key = keys[(i + 1) % len(keys)]
+        page = template.substitute(
+            slug=key, name=escape(project["name"]), summary=escape(project["summary"]),
+            period=escape(project.get("period", "")), tech=escape(" · ".join(project["tags"])),
+            description=escape(project["desc"]), links="".join(links), flow=flow,
+            points="".join(f"<li>{escape(item)}</li>" for item in project["points"]),
+            next_key=next_key, next_name=escape(projects[next_key]["name"]),
+        )
+        (folder / "index.html").write_text(version_html(page), encoding="utf-8")
 
 
 def build(source: Path, output: Path) -> None:
@@ -40,12 +77,16 @@ def build(source: Path, output: Path) -> None:
             )
         (output / file.name).write_bytes(text.encode("utf-8"))
 
-    html = (source / "index.html").read_text(encoding="utf-8")
-    html = re.sub(
-        r"""(\b(?:src|href)=)(['"])(assets/[\w./-]+|[\w.-]+\.(?:js|css))\2""",
-        lambda m: f"{m[1]}{m[2]}{m[3]}?v={version(m[3])}{m[2]}",
-        html,
-    )
+    def version_html(html):
+        return re.sub(
+            r"""(\b(?:src|href)=)(['"])(assets/[\w./-]+|[\w.-]+\.(?:js|css))\2""",
+            lambda m: f"{m[1]}{m[2]}{m[3]}?v={version(m[3])}{m[2]}",
+            html,
+        )
+
+    html = version_html((source / "index.html").read_text(encoding="utf-8"))
+    if (source / "scripts/project.html").exists():
+        project_pages(source, output, version_html)
     (output / "index.html").write_bytes(html.encode("utf-8"))
     print(f"Built {output} with {version.cache_info().currsize} versioned assets.")
 

@@ -1,25 +1,6 @@
 const dialog = document.querySelector('#project-dialog');
 const details = document.querySelector('#details');
 const index = document.querySelector('#projects');
-const theme = document.querySelector('#theme');
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-
-function updateTheme() {
-  const dark = document.documentElement.classList.contains('night');
-  theme.setAttribute('aria-pressed', dark);
-  theme.firstElementChild.innerHTML = dark
-    ? '<circle cx="12" cy="12" r="4"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4M4 4l3 3m10 10 3 3M4 20l3-3M17 7l3-3"/>'
-    : '<path d="M20.9 14a9 9 0 0 1-11-11 9 9 0 1 0 11 11Z"/>';
-}
-theme.addEventListener('click', () => {
-  const dark = document.documentElement.classList.toggle('night');
-  updateTheme();
-  try {
-    localStorage.setItem('theme', dark ? 'dark' : 'light');
-  } catch { /* Private storage may be disabled. */ }
-});
-updateTheme();
-
 const localClock = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit'
 });
@@ -28,6 +9,8 @@ function updateTime() {
   const [hours, minutes] = time.split(':').map(Number);
   const clock = document.querySelector('#clock');
   if (clock.dateTime === time) return;
+  const skyline = document.querySelector('.skyline');
+  skyline.dataset.light = hours < 6 || hours >= 19 ? 'night' : hours < 8 || hours >= 17 ? 'twilight' : 'day';
   clock.dateTime = time;
   clock.textContent = time;
   document.querySelector('#hour').setAttribute('transform', `rotate(${hours * 30 + minutes / 2} 12 12)`);
@@ -36,7 +19,7 @@ function updateTime() {
 updateTime();
 setInterval(updateTime, 15000);
 
-const resumeProjects = ['finmate', 'multitenant', 'docksmith', 'vedant', 'ridam'];
+const resumeProjects = ['finmate', 'aegis', 'docksmith', 'vedant', 'ridam'];
 const projectOrder = [...resumeProjects, ...Object.keys(PROJECTS).filter(key => !resumeProjects.includes(key))];
 
 function renderProjects(category) {
@@ -111,31 +94,6 @@ document.addEventListener('keydown', event => {
   if (event.key === 'Escape') hidePreview();
 });
 
-function makeGallery(element, project) {
-  let current = 0;
-  const image = element.querySelector('img');
-  const original = element.querySelector('.original');
-  const caption = element.querySelector('output');
-  const controls = element.querySelectorAll('.controls button');
-  function show(step) {
-    current = (current + step + project.images.length) % project.images.length;
-    image.src = 'assets/' + project.images[current];
-    if (original) original.href = image.src;
-    image.alt = project.captions?.[current] || project.name + ' screenshot ' + (current + 1);
-    if (caption) {
-      caption.textContent = (current + 1) + ' / ' + project.images.length;
-      if (project.captions) caption.textContent += ' · ' + image.alt;
-    }
-  }
-  controls[0].onclick = () => show(-1);
-  controls[1].onclick = () => show(1);
-  element.onkeydown = event => {
-    if (event.key === 'ArrowRight') show(1);
-    if (event.key === 'ArrowLeft') show(-1);
-  };
-  show(0);
-}
-
 function openProject(trigger) {
   hidePreview();
   const key = trigger.dataset.open;
@@ -147,18 +105,15 @@ function openProject(trigger) {
     <p>${project.desc}</p>
     <ul>${project.points.map(point => '<li>' + point + '</li>').join('')}</ul>`;
 
+  const page = document.createElement('a');
+  page.className = 'case-link';
+  page.href = projectURL(key);
+  page.textContent = 'Full project page ↗';
+  details.querySelector('.tech').after(page);
   if (project.images) {
-    const gallery = document.createElement('div');
-    gallery.className = 'gallery';
-    gallery.innerHTML = `
-      <a class="original" aria-label="Open full-size screenshot in a new tab" title="Open full-size screenshot" target="_blank" rel="noopener"><img alt=""></a>
-      <div class="controls">
-        <button aria-label="Previous image" title="Previous image">←</button>
-        <output></output>
-        <button aria-label="Next image" title="Next image">→</button>
-      </div>`;
-    details.querySelector('.tech').after(gallery);
-    makeGallery(dialog, project);
+    const mount = document.createElement('div');
+    page.after(mount);
+    addGallery(mount, project, dialog);
   }
   if (project.repo) {
     const link = document.createElement('a');
@@ -187,4 +142,9 @@ for (const modal of document.querySelectorAll('dialog')) {
     if (event.clientX < box.left || event.clientX > box.right ||
         event.clientY < box.top || event.clientY > box.bottom) modal.close();
   });
+}
+
+function projectURL(key) {
+  const base = location.protocol === 'file:' ? 'https://shashwatsolanki.github.io/ShashwatSolanki/' : '';
+  return base + 'projects/' + key + '/';
 }

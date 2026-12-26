@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base href="../../">
+  <title>$name | Shashwat Solanki</title>
+  <meta name="description" content="$summary">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    try {
+      if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('night');
+    } catch {}
+  </script>
+  <script defer src="projects.js"></script>
+  <script defer src="shared.js"></script>
+  <script defer src="case.js"></script>
+</head>
+<body class="case" data-project="$slug">
+  <header class="wrap">
+    <a class="signature" href="./" aria-label="Shashwat Solanki, home">Shashwat
+      <svg viewBox="0 0 135 18" aria-hidden="true"><path d="M2 14Q51 2 132 4Q66 7 43 15"/></svg>
+    </a>
+    <a class="jump" href="./#archive">← All projects</a>
+    <div class="location">
+      <button id="theme" title="Toggle light and dark themes" aria-label="Dark theme" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"></svg>
+      </button>
+    </div>
+  </header>
+  <main class="wrap">
+    <p class="period">$period</p>
+    <h1>$name</h1>
+    <div class="tech">$tech</div>
+    <p>$description</p>
+    <div class="case-actions">$links<button id="copy-link">Copy link</button></div>
+    <div id="captures"></div>
+    <h2>How it <em>works</em></h2>
+    <ol class="flow" aria-label="Architecture">$flow</ol>
+    <h2>Engineering <em>decisions</em></h2>
+    <ul class="decisions">$points</ul>
+  </main>
+  <footer class="wrap">
+    <a href="./#archive">← Project index</a>
+    <a href="projects/$next_key/">Next: $next_name →</a>
+  </footer>
+</body>
+</html>

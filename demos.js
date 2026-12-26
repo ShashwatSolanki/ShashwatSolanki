@@ -21,30 +21,80 @@ document.querySelector('#profiles').innerHTML =
   profile(ground,'fill="var(--mountain)" stroke="currentColor" stroke-width="2"')+
   profile(ground,'fill="url(#lines)"');
 
+const terrain = document.querySelector('#terrain');
+const observer = document.querySelector('#observer');
+const destination = document.querySelector('#destination');
+const positions = { observer: 49, destination: 450 };
+const bounds = { observer: [16, 175], destination: [280, 475] };
+const note = document.querySelector('#visible');
+const elevation = document.querySelector('#elevation');
+let previousClear;
+
 function trace() {
+  const { observer: start, destination: end } = positions;
   const height = Number(mast.value);
-  const y = ground[49] - height;
-  const ray = x => y + (ground[450] - y) * (x - 49) / 401;
-  let stop = 450;
-  for (let x = 50; x < 450; x++) {
+  const y = ground[start] - height;
+  const ray = x => y + (ground[end] - y) * (x - start) / (end - start);
+  let stop = end;
+  for (let x = start + 1; x < end; x++) {
     if (ground[x] < ray(x)) {
       stop = x;
       break;
     }
   }
-  const clear = stop === 450;
-  const color = clear ? 'var(--clear)' : 'var(--block)';
-  const note = document.querySelector('#visible');
-  note.textContent = clear ? 'Summit visible' : 'Blocked by ridge';
-  note.style.color = color;
-  document.querySelector('#elevation').textContent = height + ' m';
-  document.querySelector('#sight').style.color = color;
-  document.querySelector('#tower').setAttribute('d', 'M49 134V' + y);
-  document.querySelector('#observer').setAttribute('transform', `translate(49 ${y})`);
-  document.querySelector('#ray').setAttribute('d', `M49 ${y}L${stop} ${ray(stop)}`);
-  document.querySelector('#shadow').setAttribute('d', `M${stop} ${ray(stop)}L450 52`);
+  const clear = stop === end;
+  const label = clear ? (end === 450 ? 'Summit visible' : 'Flag visible') : 'Blocked by ridge';
+  if (note.textContent !== label) note.textContent = label;
+  if (previousClear !== clear) {
+    previousClear = clear;
+    note.style.color = clear ? 'var(--clear)' : 'var(--block)';
+    document.querySelector('#sight').style.color = note.style.color;
+    if (clear) award('ridge');
+  }
+  if (elevation.textContent !== height + ' m') elevation.textContent = height + ' m';
+  document.querySelector('#tower').setAttribute('d', 'M' + start + ' ' + ground[start] + 'V' + y);
+  observer.setAttribute('transform', `translate(${start} ${y})`);
+  destination.setAttribute('transform', `translate(${end} ${ground[end]})`);
+  document.querySelector('#ray').setAttribute('d', `M${start} ${y}L${stop} ${ray(stop)}`);
+  document.querySelector('#shadow').setAttribute('d', `M${stop} ${ray(stop)}L${end} ${ground[end]}`);
   document.querySelector('#hit').setAttribute('cx', stop);
   document.querySelector('#hit').setAttribute('cy', ray(stop));
+}
+for (const marker of [observer, destination]) {
+  const key = marker.id;
+  const [min, max] = bounds[key];
+  marker.setAttribute('aria-valuemin', min);
+  marker.setAttribute('aria-valuemax', max);
+  marker.setAttribute('aria-valuenow', positions[key]);
+  function move(x) {
+    positions[key] = Math.max(min, Math.min(max, Math.round(x)));
+    // Leave room for the observer ring even on the higher parts of the ridge.
+    if (marker === observer) mast.max = Math.min(120, Math.floor(ground[positions[key]]) - 12);
+    marker.setAttribute('aria-valuenow', positions[key]);
+    trace();
+  }
+  let startX, startY, scaleX, scaleY;
+  marker.addEventListener('pointerdown', event => {
+    if (event.button !== 0 || !event.isPrimary) return;
+    const rect = terrain.getBoundingClientRect();
+    scaleX = 500 / rect.width;
+    scaleY = 188 / rect.height;
+    startX = positions[key] - event.clientX * scaleX;
+    startY = Number(mast.value) + event.clientY * scaleY;
+    marker.setPointerCapture(event.pointerId);
+  });
+  marker.addEventListener('pointermove', event => {
+    if (!marker.hasPointerCapture(event.pointerId)) return;
+    if (marker === observer) mast.value = Math.round(startY - event.clientY * scaleY);
+    move(startX + event.clientX * scaleX);
+  });
+  marker.addEventListener('keydown', event => {
+    const x = positions[key];
+    const keys = {Home:min, End:max, ArrowLeft:x-5, ArrowRight:x+5, ArrowUp:x+5, ArrowDown:x-5};
+    if (!Object.hasOwn(keys, event.key)) return;
+    event.preventDefault();
+    move(keys[event.key]);
+  });
 }
 mast.addEventListener('input', trace);
 trace();
@@ -59,6 +109,7 @@ function rebuild() {
   const first = !snapshots.size;
   const hits = snapshots.has(message.value) ? 4 : first ? 0 : 2;
   snapshots.add(message.value);
+  if (hits === 4) award('cache');
   document.querySelector('#result').textContent = hits + ' of 4 cached';
   document.querySelector('#greeting').textContent = '› ' + message.value;
   layers.querySelectorAll('small').forEach((label, i) => {
@@ -110,6 +161,7 @@ function drawBoard() {
   });
   const won = !conflict && queens.size === 4;
   board.classList.toggle('won', won);
+  if (won) award('queens');
   document.querySelector('#score').textContent = won ? 'Solved! No queens in danger.' :
     conflict ? 'Queens in conflict' : queens.size + ' of 4 placed';
 }

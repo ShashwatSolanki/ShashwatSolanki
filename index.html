@@ -14,11 +14,14 @@
     } catch { /* Browsing without storage still supports manual theme changes. */ }
   </script>
   <script defer src="projects.js"></script>
+  <script defer src="shared.js"></script>
   <script defer src="portfolio.js"></script>
+  <script defer src="desk.js"></script>
+  <script defer src="playground.js"></script>
   <script defer src="demos.js"></script>
   <script defer src="activity.js"></script>
 </head>
-<body id="top">
+<body id="top" class="intro-page">
   <header class="wrap">
     <a class="signature" href="#top" aria-label="Shashwat Solanki, home">S<span>hashwat</span>
       <svg viewBox="0 0 135 18" aria-hidden="true"><path d="M2 14Q51 2 132 4Q66 7 43 15"/></svg>
@@ -37,6 +40,10 @@
         </svg>
         Bengaluru, <time id="clock">IST</time>
       </div>
+      <button id="find" aria-label="Quick navigation" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k" title="Quick navigation (Ctrl or Cmd + K)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        <kbd>Ctrl K</kbd>
+      </button>
       <button id="theme" title="Toggle light and dark themes" aria-label="Dark theme" aria-pressed="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
           <path d="M20.9 14a9 9 0 0 1-11-11 9 9 0 1 0 11 11Z"/>
@@ -82,11 +89,11 @@
         <a href="#archive" class="jump">All projects <span id="count"></span> ↓</a>
       </div>
       <div class="features">
-        <article>
+        <article id="demo-vedant">
           <h3><button data-open="vedant" aria-haspopup="dialog">Vedant <span>↗</span></button><small>ISRO · CesiumJS</small></h3>
           <div class="demo hills">
             <div class="demo-head"><span>Line of sight</span><output id="visible"></output></div>
-            <svg id="terrain" role="img" aria-label="Illustrative cross-section of a valley between an observer and a summit" viewBox="0 0 500 188" preserveAspectRatio="none">
+            <svg id="terrain" role="group" aria-label="Illustrative cross-section of a valley between an observer and a summit" viewBox="0 0 500 188" preserveAspectRatio="none">
               <defs>
                 <pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M25 0H0V25" fill="none" stroke="currentColor" opacity=".11"/></pattern>
                 <pattern id="lines" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0v6" stroke="currentColor" opacity=".26" stroke-width="2"/></pattern>
@@ -99,8 +106,14 @@
                 <path id="shadow" stroke-width="2.2" stroke-dasharray="6 6"/>
                 <circle id="hit" r="5" fill="currentColor"/>
               </g>
-              <path d="M450 52V19L470 27L450 34" stroke="currentColor" fill="currentColor" stroke-width="2"/>
-              <g id="observer">
+              <g id="destination" class="marker" role="slider" tabindex="0" aria-label="Destination position">
+                <title>Move destination</title>
+                <path d="M0 0V-33L20 -25L0 -18" stroke="currentColor" fill="currentColor" stroke-width="2"/>
+                <circle cy="-17" r="22" fill="transparent"/>
+              </g>
+              <g id="observer" class="marker" role="slider" tabindex="0" aria-label="Observer position">
+                <title>Move observer</title>
+                <circle r="21" fill="transparent"/>
                 <circle r="6" fill="currentColor" stroke="var(--map)" stroke-width="2.5"/>
                 <circle r="11" fill="none" stroke="currentColor"/>
               </g>
@@ -111,9 +124,9 @@
               <output id="elevation" for="mast"></output>
             </div>
           </div>
-          <p>At ISRO, I built a tool to see what a ridge hides. This small simulation shows how the view changes with height.</p>
+          <p>At ISRO, I built a tool to see what a ridge hides. Drag the observer or the flag to test a different line of sight.</p>
         </article>
-        <article>
+        <article id="demo-docksmith">
           <h3><button data-open="docksmith" aria-haspopup="dialog">Docksmith <span>↗</span></button><small>Go · Linux</small></h3>
           <div class="demo shell">
             <div class="demo-head"><span>Build simulator</span><output id="result" aria-live="polite"></output></div>
@@ -133,6 +146,19 @@
       </div>
     </section>
 
+    <section id="playground" aria-labelledby="play-title">
+      <div class="heading">
+        <h2 id="play-title">Project <em>playground</em></h2>
+        <div class="experiments" role="group" aria-label="Choose a simulation">
+          <button id="demo-finmate" data-lab="finmate" aria-pressed="true">FinMate</button>
+          <button id="demo-aegis" data-lab="aegis" aria-pressed="false">Aegis</button>
+          <button id="demo-reconai" data-lab="reconai" aria-pressed="false">ReconAI</button>
+          <button id="demo-nqueen" data-lab="nqueen" aria-pressed="false">N-Queens</button>
+        </div>
+      </div>
+      <div id="experiment"></div>
+    </section>
+
     <section id="archive">
       <div class="heading">
         <h2>Project <em>index</em></h2>
@@ -148,6 +174,37 @@
       <div class="peek" hidden aria-hidden="true"><img alt="" decoding="async"></div>
     </section>
 
+    <section id="notebook" aria-labelledby="notes-title">
+      <div class="heading"><h2 id="notes-title">Engineering <em>notebook</em></h2></div>
+      <details id="note-docksmith">
+        <summary><span>Why did the same files produce different layer hashes?</span><small>Docksmith</small></summary>
+        <div>
+          <p>Imagine running two builds a minute apart. Both copy the same <code>hello.txt</code>. Open either file and you see the same greeting. So why might the second build miss the cache?</p>
+          <p>The input to SHA-256 is a tar archive. Before each file's contents, tar writes a header with its path, owner and modification time. Change a timestamp in that header and you've changed the input, even if the greeting hasn't changed at all.</p>
+          <p>In Docksmith, I sorted paths before archiving them and normalized timestamps and ownership. That gives identical layers a stable byte order and a stable identity. There's a limit to the trick: if a build step writes the current time <em>into</em> the file, that's a real content change.</p>
+          <a href="#demo-docksmith">Try a rebuild ↑</a>
+        </div>
+      </details>
+      <details id="note-vedant">
+        <summary><span>What can you see from the other side of a ridge?</span><small>ISRO · Vedant</small></summary>
+        <div>
+          <p>At ISRO, I worked on a satellite visualization tool where a user could pick a point on the globe and ask which parts of the landscape were visible. The interesting part was keeping the map responsive as the area grew.</p>
+          <p>Take one slice of terrain. From the observer, look toward a distant peak. A nearer ridge can hide part of the valley without hiding that peak. A viewshed repeats this test in many directions, so a small cost per sample adds up quickly.</p>
+          <p>I sampled the terrain in batches along rays from the observer. Changes to 3D rendering and raster handling improved interactive visualization performance by 25%. The slice on this page simplifies the problem to one ray so you can see exactly where it hits.</p>
+          <a href="#demo-vedant">Move the observer ↑</a>
+        </div>
+      </details>
+      <details id="note-finmate">
+        <summary><span>What did 4,500 finance examples teach Qwen?</span><small>FinMate</small></summary>
+        <div>
+          <p>“How should I plan a budget?” and “What did I spend last month?” sound similar, but the second question needs recent records. I split the problem into two parts: how to respond, and which facts to bring into the conversation.</p>
+          <p>I turned 58,524 financial records into 4,500 instruction examples and used QLoRA to fine-tune Qwen2.5-1.5B-Instruct. The run finished at a training loss of 0.281 and 92.9% token accuracy. That measures token prediction, not the accuracy of financial advice.</p>
+          <p>For the changing facts, FinMate compares MiniLM embeddings using cosine similarity and retrieves five relevant records from PostgreSQL. A new expense can show up in the next conversation without another training run.</p>
+          <a href="#demo-finmate">Try a sample conversation ↑</a>
+        </div>
+      </details>
+    </section>
+
     <section id="activity" aria-labelledby="activity-title">
       <div class="heading">
         <h2 id="activity-title">GitHub <em>activity</em></h2>
@@ -161,16 +218,38 @@
     </section>
 
     <section id="experience">
-      <h2>Experience</h2>
-      <div class="row">
-        <h3>PES University<small>Teaching Assistant</small></h3>
-        <p>For Design &amp; Analysis of Algorithms, I hosted HackerRank contests, helped students debug their projects, graded assignments and conducted oral exams.</p>
-        <small>Jan – May 2026</small>
-      </div>
-      <div class="row">
-        <h3>ISRO<small>Research Intern</small></h3>
-        <p>At the Space Applications Centre in Ahmedabad, I built tools to catalogue satellite imagery in <button data-open="ridam" aria-haspopup="dialog">RIDaM</button> and analyze terrain in <button data-open="vedant" aria-haspopup="dialog">Vedant</button>. I improved interactive visualization performance by 25% by optimizing 3D rendering and raster data handling.</p>
-        <small>Jul – Aug 2025</small>
+      <h2>Experience <em>&amp; milestones</em></h2>
+      <div class="timeline">
+        <div class="row">
+          <h3>Backend systems<small>Personal projects</small></h3>
+          <p>I built a reproducible container builder in <button data-open="docksmith">Docksmith</button> and explored how to keep organizations' data separate in <button data-open="aegis">Aegis</button>.</p>
+          <small>Mar – Aug 2026</small>
+        </div>
+        <div class="row">
+          <h3>PES University<small>Teaching Assistant</small></h3>
+          <p>For Design &amp; Analysis of Algorithms, I hosted HackerRank contests, helped students debug their projects, graded assignments and conducted oral exams.</p>
+          <small>Jan – May 2026</small>
+        </div>
+        <div class="row">
+          <h3>HID Buildathon<small>Finalist</small></h3>
+          <p>Our biometric anti-spoofing prototype reached the top 10. <a href="#achievements">More competitions ↓</a></p>
+          <small>2026</small>
+        </div>
+        <div class="row">
+          <h3>FinMate<small>Personal project</small></h3>
+          <p>I started <button data-open="finmate">FinMate</button> to explore how a personal finance assistant can remember previous conversations.</p>
+          <small>Aug 2025 – Present</small>
+        </div>
+        <div class="row">
+          <h3>ISRO<small>Research Intern</small></h3>
+          <p>At the Space Applications Centre in Ahmedabad, I built tools to catalogue satellite imagery in <button data-open="ridam">RIDaM</button> and analyze terrain in <button data-open="vedant">Vedant</button>. I improved interactive visualization performance by 25% by optimizing 3D rendering and raster data handling.</p>
+          <small>Jul – Aug 2025</small>
+        </div>
+        <div class="row">
+          <h3>PES University<small>Computer Science</small></h3>
+          <p>I started my B.Tech in Bengaluru. One of my first group projects was a visual <button data-open="nqueen">N-Queen Solver</button>.</p>
+          <small>Aug 2023</small>
+        </div>
       </div>
     </section>
     <section id="about">
@@ -212,6 +291,20 @@
     </section>
   </main>
   <footer id="contact" class="wrap">
+    <div class="skyline" aria-hidden="true">
+      <svg viewBox="0 0 510 127" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <g class="sun"><circle cx="324" cy="41" r="15" fill="currentColor" opacity=".16"/><circle cx="324" cy="41" r="15"/>
+          <path d="M324 19v-6m0 56v-6m22-22h6m-56 0h6m38-16 4-4m-40 40 4-4m32 0 4 4m-40-40 4 4"/></g>
+        <g class="moon"><path d="M330 18a16 16 0 1 0 12 23 17 17 0 0 1-12-23Z"/>
+          <path d="M351 15v8m-4-4h8m-70 21v6m-3-3h6m-42-30v8m-4-4h8m-167 14v6m-3-3h6m297 14v6m-3-3h6m79-20v8m-4-4h8"/></g>
+        <path d="M12 114Q260 110 501 114M184 120h101m17 0h46M51 103V79h25v25m6-5V62h23v34M259 108V78h21v26m10-4V88h25M389 79V67h14V54h23v27m11 0V66h21v16" opacity=".45"/>
+        <path d="M126 110V76h117v34M121 76h127l-8-7H129ZM141 68V56h15v12m-17-12q9-21 19 0Zm9-11v-6m66 29V56h15v12m-17-12q9-21 19 0Zm9-11v-6M164 68V53h42v15m-46-15h50l-5-5h-40ZM169 47q0-12 16-22 16 9 16 22Zm16-22V8l14 5-14 4m-9 30q1-14 9-22 8 9 9 22"/>
+        <path d="M130 82h109m-108 23h106M136 85v16m8-16v16m9-16v16m8-16v16m9-16v16m9-16v16m11-16v16m9-16v16m9-16v16m8-16v16m9-16v16m8-16v16m-69 8h42M172 58v7m9-7v7m8-7v7m9-7v7"/>
+        <path d="M354 112V57h25v55m-28-55h31l-6-7h-19ZM360 50V36h13v14M362 36l5-24 4 24m-4-24V5M361 63v43m6-43v43m6-43v43M388 88h108m-108 6h108m-88 0v17m4-17v17m58-17v17m4-17v17M396 88v-9h68q12 0 15 9m-71-8v7m14-7v7m14-7v7m14-7v7m14-7v7"/>
+        <path d="M29 112v-13c-21 3-19-16-7-17q2-17 19-9 12-4 14 9 13 15-10 18l-16-1m1 1-8-11m8 10 12-13M63 113q-6-15 9-15 8-12 18 2 5-14 17-10 10 1 10 20m130 2q0-16 12-11 15-7 18 9m44 2v-15q-20 4-18-11 0-10 10-9 3-14 18-10 7 2 8 9 16 7 1 20l-19 1m0 0-8-10m8 10 11-16"/>
+      </svg>
+      <span>Bengaluru, India</span>
+    </div>
     <h2>Get in <em>touch</em></h2>
     <p>I'm open to backend and systems engineering roles.</p>
     <a class="email" href="mailto:shashwatsolanki786@gmail.com">shashwatsolanki786@gmail.com ↗</a>
@@ -221,9 +314,21 @@
       <a href="https://www.linkedin.com/in/solankishashwat/">LinkedIn</a>
       <a href="https://leetcode.com/u/OnShoreApple/">LeetCode</a>
       <a href="https://codeforces.com/profile/OnShoreApple">Codeforces</a>
+      <button id="collection" aria-haspopup="dialog" title="View collected stamps">Stamps</button>
       <a href="#top">Back to top ↑</a>
     </div>
   </footer>
+  <dialog id="palette" aria-label="Quick navigation">
+    <form method="dialog"><button title="Close search" aria-label="Close search">×</button></form>
+    <input id="search" type="search" autofocus role="combobox" aria-label="Search projects and actions" placeholder="Find a project or action…" autocomplete="off" aria-controls="results" aria-expanded="true" aria-autocomplete="list">
+    <div id="results" role="listbox" aria-label="Results"></div>
+  </dialog>
+  <dialog id="stamps" aria-labelledby="stamp-title">
+    <form method="dialog"><button title="Close stamps" aria-label="Close stamps">×</button></form>
+    <h2 id="stamp-title">Collected <em>stamps</em></h2>
+    <ul></ul>
+  </dialog>
+  <output id="earned" hidden></output>
   <dialog id="project-dialog" aria-labelledby="title">
     <form method="dialog"><button aria-label="Close project" title="Close">×</button></form>
     <div id="details"></div>

@@ -23,6 +23,10 @@ jobs:
         run: python3 -m unittest discover -s scripts
       - name: Build and version site assets
         run: python3 scripts/build_pages.py "$RUNNER_TEMP/site"
+      - name: Check the published layout and interactions in Chrome
+        run: |
+          npm install --prefix "$RUNNER_TEMP/checks" --no-audit --no-fund --ignore-scripts playwright-core@1.62.1
+          NODE_PATH="$RUNNER_TEMP/checks/node_modules" node scripts/check_site.cjs "$RUNNER_TEMP/site"
       - uses: actions/upload-pages-artifact@v5
         with:
           path: ${{ runner.temp }}/site

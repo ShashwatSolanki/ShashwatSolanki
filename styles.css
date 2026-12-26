@@ -351,10 +351,10 @@ article h3 small {font:500 14px 'DM Sans';color:var(--muted)}
   .demo-head {font-size:14px}
   #compile {font-size:12px}
 }
-@media(max-width:550px) {
+@media(max-width:580px) {
   nav span {display:none}
   .signature span {display:none}
-  .signature:before {content:'S'}
+  .intro-page .signature:before {content:'S'}
 }
 @media(max-width:370px) {
   nav {gap:9px;font-size:12px}
@@ -445,4 +445,248 @@ nav a, .social a, .jump, article h3 button, .end a {position: relative}
   .activity-footer {font-size: 12px; display: grid; gap: 8px; justify-items: start}
   #activity {margin-top: 45px}
   #message {font-size: 16px}
+}
+
+/* Marginalia and quick navigation */
+@media (hover:hover) and (pointer:fine) {
+  a, button, summary, [role=option] {cursor:url(assets/pen.svg) 2 2, pointer}
+}
+.signing {animation:write-name .8s ease-out both}
+.signing svg {animation:sign .45s .65s ease-out backwards}
+@keyframes write-name {from {clip-path:inset(-30% 100% -40% -10%)} to {clip-path:inset(-30% -10% -40% -10%)}}
+.portrait {
+  cursor:grab;
+  user-select:none;
+  touch-action:none;
+  transition:translate .35s ease-out, transform .35s ease-out;
+}
+.portrait.dragging {cursor:grabbing; z-index:2; transform:rotate(-4deg); transition:none}
+.marker {touch-action:none; cursor:grab}
+.marker:active {cursor:grabbing}
+.marker:focus-visible {outline:2px dashed currentColor; outline-offset:-4px}
+#find {display:flex; align-items:center; padding:7px 2px; margin-left:16px; color:var(--muted)}
+#find:hover {color:var(--accent)}
+#find kbd {font:500 12px "DM Sans"; border:1px solid var(--rule); padding:1px 5px; border-radius:4px}
+#palette, #stamps {width:min(530px,92%); padding:24px}
+#palette {margin:12dvh auto auto; overflow:hidden}
+#search {
+  border:none;
+  color:var(--ink);
+  background:none;
+  padding:5px 0;
+  width:calc(100% - 50px);
+  font:500 18px "DM Sans";
+}
+#results {clear:both; margin-top:20px; padding-top:10px; border-top:1px solid var(--rule); max-height:52dvh; overflow:auto}
+#results [role=option] {display:flex; justify-content:space-between; align-items:center; gap:12px; padding:10px; border-radius:4px}
+#results [aria-selected=true] {background:var(--map); color:var(--pencil)}
+#results [role=option]:hover {color:var(--accent)}
+#results small {color:var(--muted)}
+#earned:not([hidden]) {
+  display:block;
+  position:fixed;
+  inset:auto 0 24px;
+  margin:auto;
+  width:fit-content;
+  max-width:90%;
+  padding:8px 17px;
+  border-radius:5px;
+  background:var(--ink);
+  color:var(--paper);
+  pointer-events:none;
+  font-size:14px;
+  animation:appear .2s ease-out;
+  z-index:3;
+}
+#puzzle #earned:not([hidden]) {position:static; margin-top:15px}
+#stamps ul {margin:20px 0 0; list-style:none; padding:0}
+#stamps li {border-top:1px solid var(--rule); padding:12px 0}
+#stamps b {display:block; color:var(--accent); font:500 24px Caveat, cursive}
+#collection {color:var(--accent)}
+#contact {position:relative}
+.skyline {position:absolute; width:41%; top:22px; right:0; color:var(--accent); text-align:center}
+.skyline span {display:block; text-align:right; font:500 20px Caveat, cursive; margin-right:9px; transform:rotate(-2deg)}
+.skyline:not([data-light=night]) .moon, [data-light=night] .sun {display:none}
+[data-light=twilight] .sun {transform:translateY(34px); color:#ce6d29}
+@media(max-width:960px) {
+  #find kbd {display:none}
+}
+@media(max-width:860px) {
+  #find {margin-left:0}
+  .skyline {top:48px; width:37%}
+}
+@media(max-width:720px) {
+  #contact {display:flex; flex-direction:column; align-items:start}
+  .skyline {position:static; width:min(100%,420px); order:1; margin:18px auto 0}
+  .end {order:2; margin-top:22px}
+}
+@media(max-width:580px) {
+  header nav {gap:10px}
+}
+@media(max-width:370px) {
+  header nav {gap:8px}
+  .location svg {margin-right:0}
+}
+@media(max-width:343px) {
+  nav a[href="#about"] {display:none}
+}
+
+/* A single open workbench, with the trace on squared paper. */
+#playground, #notebook {margin-top:62px}
+#playground .heading {margin-bottom:15px}
+.experiments, .choices {display:flex; flex-wrap:wrap; gap:18px}
+.experiments button {font-size:15px; padding:6px 0; color:var(--muted); border-bottom:1px solid transparent}
+.experiments [aria-pressed=true], .experiments button:hover {color:var(--accent); border-color:currentColor}
+#experiment {
+  display:grid;
+  grid-template-columns:1fr 1.2fr;
+  gap:32px;
+  border-block:1px solid var(--rule);
+  padding:22px 0;
+}
+.scenario {display:flex; flex-direction:column; align-items:flex-start; gap:10px; padding-block:5px}
+.scenario small {color:var(--muted)}
+.scenario h3 {font:520 28px/1.1 var(--serif)}
+.scenario a, .case-link {font-size:15px; color:var(--accent); font-weight:600}
+.scenario a {margin-top:auto}
+.choices {gap:8px; margin:5px 0 10px}
+.choices button {
+  font-size:14px;
+  font-weight:500;
+  padding:7px 13px;
+  text-align:left;
+  border-radius:5px;
+  border:1px solid var(--rule);
+}
+.choices button[aria-pressed=true], .choices button:hover:not(:disabled) {background:var(--map); color:var(--pencil); border-color:var(--mountain)}
+.choices button:disabled {opacity:.5; cursor:default}
+[data-lab=finmate] .choices {flex-direction:column; align-items:start}
+.trace, .flow {
+  --grid:color-mix(in srgb,var(--accent) 8%,transparent);
+  background-color:color-mix(in srgb,var(--map) 45%,var(--paper));
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:22px 22px;
+  border-radius:6px;
+}
+.trace {
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:12px;
+  font-size:15px;
+  min-height:286px;
+  padding:20px 7%;
+}
+.trace output, .scope {font-weight:600; color:var(--pencil); font-size:14px}
+.exchange {display:grid; animation:appear .18s ease-out}
+.exchange small {color:var(--muted); font-size:13px}
+.exchange strong {color:var(--pencil); font-size:17px; margin-bottom:12px}
+.exchange p {margin-top:16px; border-top:1px solid var(--rule); padding-top:14px; color:var(--ink); font-weight:500}
+.scope {font-family:Consolas,monospace}
+.trace ul {margin:0; padding:0; list-style:none}
+.trace li {border-top:1px solid var(--rule); padding-block:7px}
+.trace li small {display:inline-block; min-width:56px; color:var(--muted)}
+.trace li i {color:var(--muted); font-size:14px}
+.trace table {font-size:14px; text-align:left; border-collapse:collapse; font-variant-numeric:tabular-nums}
+.trace td, .trace th {padding:7px 1px; border-bottom:1px solid var(--rule)}
+.trace td button {text-decoration:underline; color:var(--pencil)}
+.reviewing {background:var(--mountain)}
+[data-lab=nqueen] .trace {align-items:center}
+.solver {display:grid; grid-template-columns:repeat(6,1fr); width:min(208px,100%); overflow:hidden; border:1px solid var(--mountain); border-radius:4px}
+.solver span {display:grid; place-items:center; aspect-ratio:1; font:25px/1 Georgia,serif; color:var(--pencil); background:var(--paper)}
+.solver .shade {background:var(--mountain)}
+@media(max-width:860px) {
+  #experiment {gap:15px}
+  .trace {padding:16px}
+}
+@media(max-width:720px) {
+  #playground, #notebook {margin-top:48px}
+  #experiment {grid-template-columns:minmax(0,1fr); padding:12px 0 16px}
+  .experiments {width:100%; justify-content:space-between; gap:6px}
+  .experiments button, .trace td, .trace th {font-size:13px}
+  .trace {min-height:255px; font-size:14px; padding:14px 12px}
+  .scenario {gap:6px}
+  .scenario h3 {font-size:24px}
+  .choices {margin-block:4px}
+  .choices button {font-size:13px; padding-inline:8px}
+  .trace output {font-size:13px}
+}
+
+/* Notebook, timeline and project pages */
+#notebook summary {list-style:none; display:flex; gap:18px; align-items:center}
+#notebook summary::-webkit-details-marker {display:none}
+#notebook summary::after {content:"+"; color:var(--accent); font-size:22px; font-weight:400}
+#notebook details[open] summary::after {content:"−"}
+#notebook summary span {font:500 28px/1.18 Caveat,cursive; color:var(--accent)}
+#notebook summary small {margin-left:auto; font-weight:400; color:var(--muted); white-space:nowrap}
+#notebook details div {max-width:680px; padding:4px 0 14px; animation:appear .18s ease-out}
+#notebook details p {margin:12px 0; line-height:1.7}
+#notebook details a {color:var(--accent); font-weight:550}
+.timeline {margin-left:6px}
+.timeline .row {position:relative; padding-left:30px}
+.timeline .row::before, .timeline .row::after {content:""; position:absolute; left:0}
+.timeline .row::before {top:31px; bottom:-31px; width:1px; background:var(--mountain)}
+.timeline .row:last-child::before {display:none}
+.timeline .row::after {
+  top:25px;
+  left:-6px;
+  width:9px;
+  height:9px;
+  border:2px solid var(--accent);
+  border-radius:50%;
+  background:var(--paper);
+}
+.timeline .inked::before {animation:connect .55s ease-out; transform-origin:top}
+.timeline .inked::after, .timeline .row:first-child::after {background:var(--accent); box-shadow:0 0 0 4px var(--map)}
+.timeline .inked::after {animation:appear .25s ease-out}
+@keyframes connect {from {transform:scaleY(0)}}
+.case-link {display:inline-block; margin-bottom:18px}
+#details .tech {margin-bottom:8px}
+.case .wrap {max-width:900px}
+.case .signature svg {stroke-width:2; bottom:-7px}
+.case main {padding-top:52px}
+.case h1 {margin-top:8px; font-size:64px; overflow-wrap:anywhere}
+.case main>p:not(.period), .decisions {font-size:18px; max-width:720px}
+.case h2 {margin:40px 0 20px; font-size:34px}
+.case footer, .case-actions {display:flex; flex-wrap:wrap; gap:12px 25px; color:var(--accent); font-weight:550}
+.case-actions {margin:22px 0 30px}
+.case :is(.case-actions, footer) :is(button,a):hover {text-decoration:underline; text-underline-offset:5px}
+.case footer {justify-content:space-between; padding-block:25px}
+.case .gallery img {max-height:64dvh}
+.flow {
+  list-style:none;
+  padding:38px 18px;
+  margin:0;
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:32px;
+  text-align:center;
+  color:var(--pencil);
+}
+.flow li {display:grid; align-content:center; border:1px solid var(--accent); border-radius:5px; background:var(--paper); position:relative; padding:13px 6px}
+.flow li:not(:last-child)::after {content:"→"; font:500 26px Caveat,cursive; position:absolute; right:-32px; width:32px; top:50%; transform:translateY(-50%)}
+.flow small {color:var(--muted)}
+.decisions {padding-left:20px; color:var(--muted)}
+.decisions li {margin-bottom:10px}
+@media(max-width:800px) {
+  .flow {grid-template-columns:1fr; padding:20px; gap:26px}
+  .flow li:not(:last-child)::after {content:"↓"; top:100%; left:50%; transform:translateX(-50%); line-height:26px}
+}
+@media(max-width:720px) {
+  #notebook summary {gap:8px}
+  #notebook summary span {font-size:23px}
+  #notebook summary small {display:none}
+  #notebook summary::after {margin-left:auto}
+  .timeline .row {padding-left:20px}
+  .timeline .row>:last-child {font-size:13px}
+  .case main {padding-top:32px}
+  .case h1 {font-size:44px}
+  .case h2 {font-size:29px}
+  .case main>p:not(.period), .decisions {font-size:16px}
+  .case-actions, .case footer {font-size:14px; column-gap:16px}
+}
+@media(max-width:400px) {
+  .timeline .row {grid-template-columns:1fr}
+  .timeline .row>:last-child {grid-row:2; justify-self:start; color:var(--accent)}
+  .timeline .row p {grid-row:3}
 }
