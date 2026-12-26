@@ -7,8 +7,15 @@
   <meta name="description" content="Backend engineer in Bengaluru. My projects include a container runtime in Go, satellite imagery tools for ISRO and software for financial reconciliation.">
   <link rel="preload" href="assets/newsreader-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
+  <script>
+    try {
+      if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('night');
+    } catch { /* Browsing without storage still supports manual theme changes. */ }
+  </script>
   <script defer src="projects.js"></script>
   <script defer src="portfolio.js"></script>
+  <script defer src="demos.js"></script>
+  <script defer src="activity.js"></script>
 </head>
 <body id="top">
   <header class="wrap">
@@ -22,11 +29,18 @@
       <a href="#contact">Contact <span aria-hidden="true">↗</span></a>
     </nav>
     <div class="location">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-        <circle cx="12" cy="12" r="10"/>
-        <path id="hour" d="M12 12V6.8"/><path id="minute" d="M12 12V4"/>
-      </svg>
-      Bengaluru, <time id="clock">IST</time>
+      <div class="local-time">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"/>
+          <path id="hour" d="M12 12V6.8"/><path id="minute" d="M12 12V4"/>
+        </svg>
+        Bengaluru, <time id="clock">IST</time>
+      </div>
+      <button id="theme" title="Toggle light and dark themes" aria-label="Dark theme" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <path d="M20.9 14a9 9 0 0 1-11-11 9 9 0 1 0 11 11Z"/>
+        </svg>
+      </button>
     </div>
   </header>
   <main class="wrap">
@@ -53,12 +67,12 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4.5" width="20" height="15" rx="2"/><path d="m3 6 9 7 9-7"/></svg>Email</a>
         </div>
       </div>
-      <figure class="portrait">
+      <button type="button" class="portrait" aria-label="Shashwat Solanki, open a hidden puzzle" aria-haspopup="dialog" title="Found a secret?">
         <img src="assets/profile.jpeg" width="234" height="259" fetchpriority="high" alt="Shashwat Solanki">
         <svg viewBox="0 0 66 70" fill="none" aria-hidden="true">
           <path d="M43 32Q32 13 30 4M29 45Q18 38 5 34M30 58 9 63"/>
         </svg>
-      </figure>
+      </button>
     </section>
 
     <section id="work" aria-labelledby="selected">
@@ -68,40 +82,52 @@
       </div>
       <div class="features">
         <article>
-          <div class="preview" id="vedant">
-            <button class="expand" data-open="vedant" aria-label="Open Vedant gallery" aria-haspopup="dialog">
-              <img src="assets/vedant-4.png" alt="Vedant terrain map with visible areas marked in green and hidden areas in red">
-            </button>
-            <div class="controls">
-              <button aria-label="Previous Vedant image" title="Previous image">←</button>
-              <button aria-label="Next Vedant image" title="Next image">→</button>
+          <h3><button data-open="vedant" aria-haspopup="dialog">Vedant <span>↗</span></button><small>ISRO · CesiumJS</small></h3>
+          <div class="demo hills">
+            <div class="demo-head"><span>Line of sight</span><output id="visible"></output></div>
+            <svg id="terrain" role="img" aria-label="Illustrative cross-section of a valley between an observer and a summit" viewBox="0 0 500 188" preserveAspectRatio="none">
+              <defs>
+                <pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M25 0H0V25" fill="none" stroke="currentColor" opacity=".11"/></pattern>
+                <pattern id="lines" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0v6" stroke="currentColor" opacity=".26" stroke-width="2"/></pattern>
+              </defs>
+              <path fill="url(#grid)" d="M0 0H500V188H0Z"/>
+              <g id="profiles"></g>
+              <path id="tower" stroke="currentColor" stroke-width="2"/>
+              <g id="sight" stroke="currentColor">
+                <path id="ray" stroke-width="2.5"/>
+                <path id="shadow" stroke-width="2.2" stroke-dasharray="6 6"/>
+                <circle id="hit" r="5" fill="currentColor"/>
+              </g>
+              <path d="M450 52V19L470 27L450 34" stroke="currentColor" fill="currentColor" stroke-width="2"/>
+              <g id="observer">
+                <circle r="6" fill="currentColor" stroke="var(--map)" stroke-width="2.5"/>
+                <circle r="11" fill="none" stroke="currentColor"/>
+              </g>
+            </svg>
+            <div class="instruments">
+              <label for="mast">Observer height</label>
+              <input type="range" id="mast" min="0" max="120" value="38">
+              <output id="elevation" for="mast"></output>
             </div>
           </div>
-          <h3><button data-open="vedant" aria-haspopup="dialog">Vedant <span>↗</span></button></h3>
-          <p>What can you see from a point on a mountain? At ISRO, I built a tool that traces lines of sight across a 3D map.</p>
+          <p>At ISRO, I built a tool to see what a ridge hides. This small simulation shows how the view changes with height.</p>
         </article>
         <article>
-          <div class="preview terminal">
-            <div class="terminal-bar">
-              <div class="dots" aria-hidden="true"></div>
-              <span>docksmith &nbsp; / &nbsp; quickstart</span>
-              <button id="replay" aria-label="Replay command example" title="Replay example">
-                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11a9 9 0 1 1 3 8M3 4v7h7"/></svg>
-              </button>
+          <h3><button data-open="docksmith" aria-haspopup="dialog">Docksmith <span>↗</span></button><small>Go · Linux</small></h3>
+          <div class="demo shell">
+            <div class="demo-head"><span>Build simulator</span><output id="result" aria-live="polite"></output></div>
+            <div class="build">
+              <code><b>$</b> docksmith build -t demo .</code>
+              <div class="layers"></div>
+              <code id="greeting"></code>
             </div>
-            <button class="commands" aria-label="Open Docksmith project details" aria-haspopup="dialog" data-open="docksmith">
-              <code><b>$</b> docksmith <strong>build</strong> -t myapp:latest .</code>
-              <code class="out">  <i>✓</i> FROM    alpine:3.18</code>
-              <code class="out">  <i>✓</i> WORKDIR /app</code>
-              <code class="out">  <i>✓</i> COPY    . /app</code>
-              <code class="out">  <i>✓</i> CMD     ["sh", "hello.sh"]</code>
-              <code><b>$</b> docksmith <strong>run</strong> myapp:latest</code>
-              <code class="success">Hello from inside the container!</code>
-              <code><b>$</b> <span class="cursor"></span></code>
-            </button>
+            <form class="instruments" id="build-form">
+              <label for="message">hello.txt</label>
+              <input id="message" value="Hello, Go!" maxlength="26" spellcheck="false">
+              <button id="compile">Rebuild <span aria-hidden="true">↻</span></button>
+            </form>
           </div>
-          <h3><button data-open="docksmith" aria-haspopup="dialog">Docksmith <span>↗</span></button></h3>
-          <p>I wanted to know what happens between <code>build</code> and <code>run</code>. So I wrote a build file parser and a Linux container runtime in Go.</p>
+          <p>I built a container runtime in Go. Edit the sample file and rebuild to see which layers Docksmith can reuse.</p>
         </article>
       </div>
     </section>
@@ -118,6 +144,19 @@
         </div>
       </div>
       <div id="projects"></div>
+      <div class="peek" hidden aria-hidden="true"><img alt="" decoding="async"></div>
+    </section>
+
+    <section id="activity" aria-labelledby="activity-title">
+      <div class="heading">
+        <h2 id="activity-title">GitHub <em>activity</em></h2>
+        <a class="jump" href="https://github.com/ShashwatSolanki">GitHub ↗</a>
+      </div>
+      <div id="calendar" tabindex="0" role="group" aria-label="Daily contributions. Use arrow keys to explore dates." aria-describedby="calendar-info"></div>
+      <div class="activity-footer">
+        <output id="calendar-info"></output>
+        <span class="legend">Less <i></i><i data-level="1"></i><i data-level="2"></i><i data-level="3"></i><i data-level="4"></i> More</span>
+      </div>
     </section>
 
     <section id="experience">
@@ -184,9 +223,19 @@
       <a href="#top">Back to top ↑</a>
     </div>
   </footer>
-  <dialog aria-labelledby="title">
+  <dialog id="project-dialog" aria-labelledby="title">
     <form method="dialog"><button aria-label="Close project" title="Close">×</button></form>
     <div id="details"></div>
+  </dialog>
+  <dialog id="puzzle" aria-labelledby="puzzle-title">
+    <form method="dialog"><button aria-label="Close puzzle" title="Close">×</button></form>
+    <h2 id="puzzle-title">Four <em>queens</em></h2>
+    <p>My first semester project, in miniature. Place four queens so no two share a row, column or diagonal.</p>
+    <div class="board" role="group" aria-label="Four by four chessboard"></div>
+    <div class="puzzle-footer">
+      <output id="score"></output>
+      <button id="reset-board">Reset</button>
+    </div>
   </dialog>
 </body>
 </html>
