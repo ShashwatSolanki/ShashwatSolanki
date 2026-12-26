@@ -1,15 +1,33 @@
-const dialog = document.querySelector('dialog');
+const dialog = document.querySelector('#project-dialog');
 const details = document.querySelector('#details');
 const index = document.querySelector('#projects');
-const vedant = document.querySelector('#vedant');
+const theme = document.querySelector('#theme');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
+function updateTheme() {
+  const dark = document.documentElement.classList.contains('night');
+  theme.setAttribute('aria-pressed', dark);
+  theme.firstElementChild.innerHTML = dark
+    ? '<circle cx="12" cy="12" r="4"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4M4 4l3 3m10 10 3 3M4 20l3-3M17 7l3-3"/>'
+    : '<path d="M20.9 14a9 9 0 0 1-11-11 9 9 0 1 0 11 11Z"/>';
+}
+theme.addEventListener('click', () => {
+  const dark = document.documentElement.classList.toggle('night');
+  updateTheme();
+  try {
+    localStorage.setItem('theme', dark ? 'dark' : 'light');
+  } catch { /* Private storage may be disabled. */ }
+});
+updateTheme();
+
+const localClock = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit'
+});
 function updateTime() {
-  const time = new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit'
-  }).format(new Date());
+  const time = localClock.format(new Date());
   const [hours, minutes] = time.split(':').map(Number);
   const clock = document.querySelector('#clock');
+  if (clock.dateTime === time) return;
   clock.dateTime = time;
   clock.textContent = time;
   document.querySelector('#hour').setAttribute('transform', `rotate(${hours * 30 + minutes / 2} 12 12)`);
@@ -50,8 +68,51 @@ document.querySelector('#count').textContent = '(' + Object.keys(PROJECTS).lengt
 renderProjects('All');
 document.querySelector('.jump').addEventListener('click', () => filters[0].click());
 
-function makeGallery(element, project, start = 0) {
-  let current = start;
+// Only decode a screenshot when the pointer actually settles on its row.
+const peek = document.querySelector('.peek');
+const canHover = matchMedia('(hover: hover) and (pointer: fine) and (min-width: 860px)');
+let previewTimer, previewTarget;
+function hidePreview() {
+  if (!previewTarget) return;
+  previewTarget = null;
+  clearTimeout(previewTimer);
+  peek.hidden = true;
+}
+function schedulePreview(button) {
+  hidePreview();
+  if (!canHover.matches) return;
+  const src = PROJECTS[button.dataset.open].images?.[0];
+  if (!src) return;
+  previewTarget = button;
+  previewTimer = setTimeout(async () => {
+    const image = peek.querySelector('img');
+    if (image.getAttribute('src') !== 'assets/' + src) image.src = 'assets/' + src;
+    try { await image.decode(); } catch { return; }
+    if (previewTarget !== button || dialog.open || !button.isConnected || !button.matches(':hover, :focus-visible')) return;
+    const bounds = button.getBoundingClientRect();
+    if (bounds.bottom < 0 || bounds.top > innerHeight) return;
+    peek.style.right = (innerWidth - bounds.right + 24) + 'px';
+    peek.style.top = (bounds.top > 230 ? bounds.top - 215 : bounds.bottom + 8) + 'px';
+    peek.hidden = false;
+  }, 160);
+}
+index.addEventListener('pointerover', event => {
+  const button = event.target.closest('.project');
+  if (button && !button.contains(event.relatedTarget)) schedulePreview(button);
+});
+index.addEventListener('focusin', event => {
+  if (event.target.matches('.project:focus-visible')) schedulePreview(event.target);
+});
+index.addEventListener('pointerleave', hidePreview);
+index.addEventListener('focusout', hidePreview);
+window.addEventListener('scroll', hidePreview, {passive: true});
+window.addEventListener('resize', hidePreview);
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') hidePreview();
+});
+
+function makeGallery(element, project) {
+  let current = 0;
   const image = element.querySelector('img');
   const original = element.querySelector('.original');
   const caption = element.querySelector('output');
@@ -73,11 +134,10 @@ function makeGallery(element, project, start = 0) {
     if (event.key === 'ArrowLeft') show(-1);
   };
   show(0);
-  return () => current;
 }
 
-const previewIndex = makeGallery(vedant, PROJECTS.vedant);
 function openProject(trigger) {
+  hidePreview();
   const key = trigger.dataset.open;
   const project = PROJECTS[key];
   details.innerHTML = `
@@ -97,8 +157,8 @@ function openProject(trigger) {
         <output></output>
         <button aria-label="Next image" title="Next image">→</button>
       </div>`;
-    details.querySelector('p').before(gallery);
-    makeGallery(dialog, project, trigger.closest('#vedant') ? previewIndex() : 0);
+    details.querySelector('.tech').after(gallery);
+    makeGallery(dialog, project);
   }
   if (project.repo) {
     const link = document.createElement('a');
@@ -120,31 +180,11 @@ dialog.addEventListener('close', () => {
   dialog.onkeydown = null;
   details.replaceChildren();
 });
-dialog.addEventListener('click', event => {
-  if (event.target !== dialog) return;
-  const box = dialog.getBoundingClientRect();
-  if (event.clientX < box.left || event.clientX > box.right ||
-      event.clientY < box.top || event.clientY > box.bottom) dialog.close();
-});
-
-// This is a short illustration of the CLI, not a running shell.
-const lines = document.querySelectorAll('.commands code');
-function replay() {
-  if (reducedMotion.matches) return;
-  lines.forEach((line, i) => {
-    line.getAnimations().forEach(animation => animation.cancel());
-    line.animate([{opacity: 0}, {opacity: 1}], {
-      delay: i * 175,
-      duration: 130,
-      fill: 'backwards'
-    });
+for (const modal of document.querySelectorAll('dialog')) {
+  modal.addEventListener('click', event => {
+    if (event.target !== modal) return;
+    const box = modal.getBoundingClientRect();
+    if (event.clientX < box.left || event.clientX > box.right ||
+        event.clientY < box.top || event.clientY > box.bottom) modal.close();
   });
 }
-document.querySelector('#replay').addEventListener('click', replay);
-const terminalObserver = new IntersectionObserver(entries => {
-  if (entries.some(entry => entry.isIntersecting)) {
-    replay();
-    terminalObserver.disconnect();
-  }
-}, {threshold: 0.6});
-terminalObserver.observe(document.querySelector('.terminal'));
