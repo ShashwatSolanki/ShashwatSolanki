@@ -8,6 +8,7 @@
 
 [![Website](https://img.shields.io/badge/Website-Visit-75D6B0?style=for-the-badge&logo=githubpages&logoColor=111111)](https://shashwatsolanki.github.io/ShashwatSolanki/)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/solankishashwat/)
+[![Email](https://img.shields.io/badge/Gmail-Email-D14836?style=for-the-badge&logo=gmail&logoColor=white)](mailto:shashwatsolanki786@gmail.com)
 
 </div>
 
