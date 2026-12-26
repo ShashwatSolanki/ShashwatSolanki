@@ -61,7 +61,7 @@ p a:hover, p button:hover, .email:hover {text-decoration-color: currentColor}
 h1, h2 {font: 470 40px/1.05 var(--serif)}
 em {font-weight: 420}
 h3 {font-size: 18px; font-weight: 600}
-header, nav, .location, .social, .social a, .end, .heading, .filters, .controls, .local-time {
+header, nav, .location, .social, .social a, .end, .heading, .filters, .controls, .terminal-bar {
   display: flex;
   align-items: center;
 }
@@ -75,7 +75,7 @@ header {
 .signature svg {position: absolute; width: 102%; stroke: currentColor; stroke-width: 2; bottom: -7px; fill: none}
 .signature:hover svg {animation: sign .5s ease-out}
 @keyframes sign {from {stroke-dasharray: 0 250} to {stroke-dasharray: 250 250}}
-.local-time {font-size: 14px; font-variant-numeric: tabular-nums; color: var(--muted); gap: 4px}
+.location {font-size: 14px; font-variant-numeric: tabular-nums; color: var(--muted); gap: 4px}
 .location svg {width: 19px; margin-right: 4px}
 nav {gap: 34px; font-weight: 500}
 nav span {color: var(--accent)}
@@ -124,7 +124,20 @@ h1 em {color: var(--accent)}
 .jump {font-size: 15px; font-weight: 550; display: flex; align-items: center; gap: 6px}
 #count {color: var(--muted); font-weight: 400}
 .features {display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 32px}
-.controls button, dialog form button {
+.preview {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16/9;
+  border-radius: 7px;
+  overflow: hidden;
+  background: #242321;
+}
+.expand {display: block; width: 100%; height: 100%; cursor: zoom-in}
+.expand img {width: 100%; height: 100%; object-fit: contain; transition: transform .4s}
+.expand:hover img {transform: scale(1.025)}
+.preview button:focus-visible {outline-offset: -3px; outline-color: white}
+.controls {position: absolute; left: 14px; bottom: 14px; gap: 6px}
+.controls button, dialog button {
   background: var(--ink);
   color: white;
   width: 36px;
@@ -132,9 +145,46 @@ h1 em {color: var(--accent)}
   font: 20px Arial, sans-serif;
   border-radius: 50%;
 }
-.controls button {color: var(--ink); background: var(--paper)}
-.controls button:hover, dialog form button:hover {background: var(--accent); color: var(--paper)}
-article h3 { font: 540 30px/1.15 var(--serif)}
+.controls button {color: var(--ink); background: var(--paper); box-shadow: 0 2px 6px #0002}
+.controls button:hover, dialog button:hover {background: var(--accent); color: white}
+.terminal {
+  display: flex;
+  flex-direction: column;
+  background: #192331;
+  color: #e0e5ec;
+  font: 14px/1.6 Consolas, "Liberation Mono", monospace;
+}
+.terminal-bar {
+  padding: 0 4%;
+  height: 15%;
+  justify-content: space-between;
+  font-size: 12px;
+  background: #283342;
+  color: #c8d3de;
+}
+.dots {width: 10px; height: 10px; border-radius: 50%; background: #fa8069; box-shadow: 17px 0 #ffc966, 34px 0 #83d8ac; margin-right: 30px}
+#replay {padding: 6px}
+#replay:hover {color: white}
+#replay:hover svg {transform: rotate(-45deg)}
+#replay svg {transition: transform .25s}
+.commands {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding-inline: 6%;
+  color: inherit;
+}
+code {font-family: Consolas, "Liberation Mono", monospace}
+.commands code {white-space: pre}
+.commands b, .commands i, .success {color: #89dfae; font-style: normal}
+.commands strong {color: #97c5ff; font-weight: 500}
+.out {color: #abbcd2}
+.out + code:not(.out) {margin-top: .45em}
+.cursor {display: inline-block; width: .55em; height: 1.1em; background: #c5dbfe; vertical-align: middle; animation: blink 1.1s steps(2,end) 5}
+@keyframes blink {50% {opacity: .2}}
+article h3 {margin: 21px 0 5px; font: 540 30px/1.15 var(--serif)}
 article h3 span {font: 22px "DM Sans", sans-serif; color: var(--accent)}
 article p {font-size: 17px}
 article p code {font-size: .9em}
@@ -189,14 +239,14 @@ dialog[open] {animation: appear .22s ease-out}
 dialog::backdrop {background: #09101bc4}
 dialog form {position: sticky; z-index: 1; float: right; top: 0}
 dialog h2 {padding-right: 45px}
-dialog form button {font-size: 24px; color: var(--paper)}
+dialog button {font-size: 24px}
 .tech {color: var(--muted); margin: 6px 0 18px; font-size: 15px}
 dialog ul {padding-left: 20px; margin-bottom: 22px}
 li::marker {color: var(--accent)}
 .gallery {margin-bottom: 20px}
 .original {display: block; cursor: zoom-in; background: #f3f2ed}
 .gallery img {width: 100%; aspect-ratio: 16/9; max-height: 49dvh; object-fit: contain}
-.gallery .controls { justify-content: center; gap: 18px; margin-top: 12px; font-size: 14px}
+.gallery .controls {position: static; justify-content: center; gap: 18px; margin-top: 12px; font-size: 14px}
 .gallery button {border: 1px solid var(--rule); box-shadow: none; flex: none}
 .gallery output {text-align: center}
 dialog a {color: var(--accent); font-weight: 600}
@@ -207,14 +257,17 @@ dialog a {color: var(--accent); font-weight: 600}
   h1 {font-size: 64px}
   .intro p {font-size: 18px}
   .features {gap: 24px}
+  .terminal {font-size: 12px; line-height: 1.45}
+  .terminal-bar {font-size: 11px}
   .project {grid-template-columns: 26% 1fr 20px}
   .project small:last-of-type {display: none}
 }
 @media (max-width: 860px) {
-  .local-time {display: none}
+  .location {display: none}
   .intro {grid-template-columns: minmax(0,1fr) 28%; column-gap: 2%}
   h1 {font-size: 54px}
   .intro p {font-size: 17px}
+  .terminal {font-size: 11px; line-height: 1.38}
   .features {gap: 18px}
   .row {grid-template-columns: 1fr auto; gap: 6px}
   .row p {grid-row: 2; grid-column: 1/-1}
@@ -223,7 +276,7 @@ dialog a {color: var(--accent); font-weight: 600}
 @media (max-width: 720px) {
   header {height: 72px}
   .signature {font-size: 30px}
-  nav {font-size: 14px}
+  nav {gap: 16px; font-size: 14px}
   .wrap {width: min(90%, 550px)}
   .intro {position: relative; display: block; padding: 44px 0 48px}
   h1 {font-size: 56px; line-height: .99}
@@ -236,8 +289,9 @@ dialog a {color: var(--accent); font-weight: 600}
   .heading {margin-bottom: 15px}
   .jump {font-size: 14px; gap: 3px}
   .features {grid-template-columns: minmax(0,1fr); gap: 34px}
-  article h3 {font-size: 27px}
+  article h3 {margin-top: 15px; font-size: 27px}
   article p {font-size: 16px}
+  .terminal {font-size: 12px; line-height: 1.45}
   #archive, #experience, #about {margin-top: 52px}
   .filters {width: 100%; gap: 6px; justify-content: space-between}
   .filters button {font-size: 14px}
@@ -261,10 +315,15 @@ dialog a {color: var(--accent); font-weight: 600}
   #achievements .row {grid-template-columns: 1fr}
   #achievements .row b {grid-row: 2; justify-self: start; font-size: 15px}
   #achievements .row p {grid-row: 3}
+  .signature span {display: none}
+  .signature:before {content: "S"}
   .signature svg {bottom: -3px; stroke-width: 5}
   nav {white-space: nowrap}
   h1 {font-size: 49px}
   .portrait {width: 25%; max-width: 94px}
+  .terminal {font-size: 11px; line-height: 1.36}
+  .terminal-bar {font-size: 10px}
+  .dots {height: 7px; width: 7px; box-shadow: 12px 0 #ffc966, 24px 0 #83d8ac}
   nav {gap: 12px; font-size: 13px}
   .gallery .controls {gap: 8px; font-size: 13px}
   .controls button {width: 32px; height: 32px}
@@ -272,7 +331,9 @@ dialog a {color: var(--accent); font-weight: 600}
 @media (max-width: 375px) {
   h1 {font-size: 42px}
   h2 {font-size: 27px}
+  .terminal {font-size: 10px}
   nav {gap: 12px; font-size: 13px}
+  nav span {display: none}
   .social {font-size: 13px}
   .social svg {display: none}
   .filters button {font-size: 13px}
@@ -280,169 +341,8 @@ dialog a {color: var(--accent); font-weight: 600}
 }
 @media (prefers-reduced-motion: reduce) {
   :root {scroll-behavior: auto}
-  *, *::before, *::after {animation: none !important; transition: none !important}
+  #replay {visibility: hidden}
+  * {animation: none !important; transition: none !important}
+  .expand:hover img {transform: none}
   .portrait:hover {transform: rotate(5deg)}
-}
-
-/* Interactive project samples and night palette */
-:root {
-  --map:#e5edff;
-  --mountain:#b7cbff;
-  --pencil:#1748ab;
-  --clear:#11653a;
-  --block:#b4330b;
-}
-:root.night {
-  --paper:#171815;
-  --ink:#f6f3e8;
-  --muted:#c6c7be;
-  --accent:#9bbaff;
-  --rule:#42443f;
-  --map:#16284a;
-  --mountain:#254991;
-  --pencil:#bcd4ff;
-  --block:#ffa07f;
-  --clear:#7bebae;
-  color-scheme:dark;
-}
-.night .project:hover {background:#ffffff08}
-#theme {margin-left:15px;padding:6px 0 6px 14px;border-left:1px solid var(--rule)}
-.location #theme svg {width:20px}
-#work .heading {border-bottom:1px solid var(--rule);margin-bottom:19px;padding-bottom:12px}
-article h3 {margin:0 0 12px;display:flex;justify-content:space-between;align-items:center}
-article h3 small {font:500 14px 'DM Sans';color:var(--muted)}
-.demo {aspect-ratio:1.76;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:42px 1fr 52px;border-radius:7px;overflow:hidden;isolation:isolate;margin-bottom:14px}
-#greeting {overflow:hidden;text-overflow:ellipsis}
-.demo-head {display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:15px;padding:0 18px}
-.demo-head output {font-size:13px}
-.hills {background:var(--map);color:var(--pencil)}
-#terrain {width:100%;height:100%;min-height:0;overflow:hidden}
-.instruments {display:flex;align-items:center;padding-inline:18px;gap:14px;font-size:14px;font-weight:550}
-.instruments input {flex:1;min-width:0;accent-color:var(--pencil);cursor:pointer}
-.instruments output {width:46px;text-align:right;font-variant-numeric:tabular-nums}
-.shell {color:#ecf3f1;background:#1c2425}
-.shell .demo-head {background:#2b3536}
-.shell output {color:#9ae6cd;font-family:Consolas, monospace}
-.build {display:flex;flex-direction:column;justify-content:space-evenly;padding:8px 20px;gap:4px;font:15px/1.45 Consolas,monospace}
-.build code {white-space:pre}
-.layers div {display:flex;justify-content:space-between;align-items:center;padding:3px 0;color:#b8c7c7}
-.layers small {color:#ffc479;font-size:12px}
-.layers small.hit {color:#9ae6cd}
-.build b,#greeting {color:#9ae6cd}
-.shell .instruments {background:#2b3536;font:14px Consolas,monospace;gap:12px}
-#message {background:#171d1e;color:white;font:inherit;cursor:text;padding:6px 8px;border-radius:4px;border:1px solid #576362}
-#compile {color:#172726;background:#a5ecd0;border-radius:4px;padding:5px 10px;font:600 14px 'DM Sans'}
-#compile:hover {background:white}
-@media(max-width:1160px) {
-  .demo {aspect-ratio:auto;grid-template-rows:40px 178px 48px}
-  .build {font-size:13px;padding-inline:15px}
-  .instruments,.shell .instruments {font-size:13px;gap:8px;padding-inline:12px}
-  .demo-head {padding-inline:12px}
-}
-@media(max-width:860px) {
-  #theme {margin:0;border:none;padding:6px}
-  .instruments,.shell .instruments {font-size:12px}
-  article h3 small {font-size:12px}
-}
-@media(max-width:720px) {
-  nav {gap:12px}
-  .demo {grid-template-rows:39px 165px 46px}
-  .build {font-size:12px;padding-inline:13px}
-  .demo-head {font-size:14px}
-  #compile {font-size:12px}
-}
-@media(max-width:550px) {
-  nav span {display:none}
-  .signature span {display:none}
-  .signature:before {content:'S'}
-}
-@media(max-width:370px) {
-  nav {gap:9px;font-size:12px}
-  #theme {padding:3px}
-  .demo-head output {font-size:12px}
-  #compile {padding-inline:5px}
-  .build {font-size:11px}
-}
-
-/* Draw a pen stroke without moving the text around it. */
-nav a, .social a, .jump, article h3 button, .end a {position: relative}
-:is(nav a, .social a, .jump, article h3 button, .end a)::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 -4px;
-  height: 6px;
-  background: var(--accent);
-  clip-path: polygon(0 72%, 32% 30%, 90% 6%, 100% 19%, 67% 68%, 84% 40%, 27% 70%, 1% 100%);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform .24s ease-out;
-  pointer-events: none;
-}
-:is(nav a, .social a, .jump, article h3 button, .end a):is(:hover,:focus-visible)::after {
-  transform: scaleX(1);
-}
-.peek {
-  position: fixed;
-  z-index: 2;
-  width: 318px;
-  height: 200px;
-  padding: 6px;
-  background: var(--paper);
-  border: 1px solid var(--rule);
-  border-radius: 6px;
-  box-shadow: 0 7px 20px #1112;
-  pointer-events: none;
-  animation: appear .18s ease-out;
-}
-.peek img {width: 100%; height: 100%; object-fit: contain}
-.portrait {color: var(--ink)}
-#puzzle {width: min(420px,92%); padding: 25px}
-#puzzle h2 {margin-bottom: 12px}
-.board {
-  display: grid;
-  grid-template-columns: repeat(4,1fr);
-  margin-block: 18px;
-  overflow: hidden;
-  border-radius: 6px;
-}
-.board button {aspect-ratio: 1; font: 40px/1 Georgia, serif; background: var(--map); color: var(--pencil)}
-.board .shade {background: var(--mountain)}
-.board button:focus-visible {outline-offset: -3px}
-.board button:hover {box-shadow: inset 0 0 0 2px var(--accent)}
-.board .attacked {background: #ffe1cf; color: #ab350d}
-.board.won [aria-pressed=true] {color: #11653a; background: #bdf3d3}
-.puzzle-footer, .activity-footer, .legend {display: flex; align-items: center; justify-content: space-between; gap: 8px}
-#reset-board {color: var(--accent); font-weight: 600}
-#activity {margin-top: 60px}
-#calendar {
-  height: 173px;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scrollbar-width: thin;
-  padding-top: 2px;
-}
-.weeks {position: relative; height: 155px; margin: auto; font-size: 12px; color: var(--muted)}
-.weeks span, .weeks i {position: absolute}
-#activity i {
-  display: block;
-  width: 15px;
-  height: 15px;
-  border-radius: 3px;
-  background: var(--rule);
-}
-#activity [data-level="1"] {background: #adc7fc}
-#activity [data-level="2"] {background: #779df4}
-#activity [data-level="3"] {background: #3665c8}
-#activity [data-level="4"] {background: #123c98}
-.night #activity [data-level="1"] {background: #324f83}
-.night #activity [data-level="2"] {background: #4f78c2}
-.night #activity [data-level="3"] {background: #89b3ff}
-.night #activity [data-level="4"] {background: #d1e1ff}
-.weeks i.selected {box-shadow: inset 0 0 0 2px var(--ink)}
-.legend {gap: 4px}
-.activity-footer {font-size: 14px; color: var(--muted); flex-wrap: wrap; margin-top: 8px; min-height: 22px}
-@media (max-width:720px) {
-  .activity-footer {font-size: 12px; display: grid; gap: 8px; justify-items: start}
-  #activity {margin-top: 45px}
-  #message {font-size: 16px}
 }
