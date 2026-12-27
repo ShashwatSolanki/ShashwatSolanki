@@ -1,0 +1,260 @@
+{
+  "docksmith": {
+    "role": "Team project · I worked on the parser, reproducible archives and Linux runtime.",
+    "issue": "An unchanged file can produce a different archive when its timestamp changes. That makes build history depend on when a build happened.",
+    "choice": "Sort file paths and normalize ownership and timestamps. A cache hit still reads the inputs to check their contents, but skips creating and storing a new archive.",
+    "next": "Measure mixed COPY and RUN builds, then compare disk usage as the layer store grows.",
+    "steps": [
+      "The parser keeps the original instruction and its line number. That makes it possible to explain a failed build.",
+      "COPY checks file contents and the preceding layer. If either changes, the rest of the build needs another look.",
+      "Sorted paths and normalized metadata make the tar archive reproducible. Unchanged inputs can reuse the previous layer.",
+      "The runtime assembles those layers into a filesystem, then starts the command in an isolated child process."
+    ],
+    "diagram": "docksmith-architecture.svg",
+    "source": "https://github.com/ShashwatSolanki/dock-smith/blob/ddd1f0ff04c2408b9802d31716b8d43308d3c9f0/layer/layer.go#L82-L89",
+    "code": "hdr := &tar.Header{\n    Name:    tarPath,\n    Size:    int64(len(data)),\n    Mode:    int64(fi.Mode().Perm()),\n    ModTime: zeroTime,\n    Uid:     0,\n    Gid:     0,\n}",
+    "annotation": "Keep the permissions. Leave the build machine’s clock and owner out of the layer.",
+    "proof": "20 paired builds · 8 MiB of input",
+    "method": "Median CLI wall time under WSL 2, Linux amd64, Go 1.19.5. Each pair started with a fresh Docksmith store, an empty base and eight 1 MiB COPY steps. The repeat had eight verified cache hits. One warm-up pair excluded. No RUN steps, network or OS cache flush.",
+    "evidence": [
+      [
+        "Reproduce the benchmark",
+        "https://github.com/ShashwatSolanki/ShashwatSolanki/blob/main/scripts/measure_docksmith.py"
+      ],
+      [
+        "Parser tests",
+        "https://github.com/ShashwatSolanki/dock-smith/blob/main/parser/parser_test.go"
+      ]
+    ],
+    "charts": {
+      "Median time": [
+        [
+          "Empty layer cache",
+          53.28,
+          "ms"
+        ],
+        [
+          "Repeat build",
+          22.27,
+          "ms"
+        ]
+      ],
+      "Cache hits": [
+        [
+          "Empty layer cache",
+          0,
+          "/ 8"
+        ],
+        [
+          "Repeat build",
+          8,
+          "/ 8"
+        ]
+      ]
+    }
+  },
+  "aegis": {
+    "role": "Personal project · I designed the API, organization boundaries and role checks.",
+    "issue": "A workspace switch should never make another company’s tasks visible. Hiding rows in a dashboard alone would leave the API unprotected.",
+    "choice": "Use the authenticated user’s tenant in each query. One schema keeps deployment simple, but every new access path needs the same constraint.",
+    "next": "Test the API over HTTP against PostgreSQL with a realistic mix of tenants. The local run doesn't isolate database time from client overhead.",
+    "steps": [
+      "Orchid and Cobalt share an application. Switching workspaces changes which projects the dashboard should show.",
+      "FastAPI authenticates the request and checks the user's role. Being signed in doesn't give every member permission to create a project.",
+      "The query takes the organization from the authenticated user. A second account should see an empty list until it creates its own projects.",
+      "PostgreSQL stores the project changes and audit history. The isolation tests use a separate SQLite database."
+    ],
+    "diagram": "hld.png",
+    "source": "https://github.com/ShashwatSolanki/multi-tenant-saas-backend/blob/03ce58bbe0fa63af79afb9ab01e112db7f88619f/app/api/routes.py#L96-L97",
+    "code": "select(Project).where(\n    Project.tenant_id == user.tenant_id\n).order_by(Project.created_at.desc())",
+    "annotation": "The tenant comes from the signed-in user, not an organization ID supplied by the browser.",
+    "proof": "7 API tests passed · local read latency",
+    "method": "Authenticated GET /api/v1/projects, returning 10 projects. FastAPI TestClient with SQLite on Windows, 20 warm-ups then 200 verified responses per setting. At one worker: p95 3.43 ms and 331.0 requests/s. At four: p95 15.83 ms and 310.5 requests/s. These are in-process measurements, not production PostgreSQL performance.",
+    "evidence": [
+      [
+        "Reproduce the benchmark",
+        "https://github.com/ShashwatSolanki/ShashwatSolanki/blob/main/scripts/measure_aegis.py"
+      ],
+      [
+        "Tenant isolation test",
+        "https://github.com/ShashwatSolanki/multi-tenant-saas-backend/blob/03ce58bbe0fa63af79afb9ab01e112db7f88619f/tests/test_api.py#L81"
+      ]
+    ],
+    "charts": {
+      "Median": [
+        [
+          "1 worker",
+          2.94,
+          "ms"
+        ],
+        [
+          "4 workers",
+          12.2,
+          "ms"
+        ]
+      ],
+      "p95": [
+        [
+          "1 worker",
+          3.43,
+          "ms"
+        ],
+        [
+          "4 workers",
+          15.83,
+          "ms"
+        ]
+      ],
+      "Throughput": [
+        [
+          "1 worker",
+          331,
+          "req/s"
+        ],
+        [
+          "4 workers",
+          310.5,
+          "req/s"
+        ]
+      ]
+    }
+  },
+  "finmate": {
+    "role": "My work · Agent orchestration, retrieval and model fine-tuning.",
+    "issue": "The system answered all 120 requests in a synthetic evaluation, but three routing tasks failed. Two prompts missed specialist signals; one expected an invoice without providing line items.",
+    "choice": "Separate HTTP success from actual task completion. In a separate 21-case pilot, an extra synthesis call returned fallback text despite increasing latency. Final synthesis is now opt-in.",
+    "next": "Freeze a revised test set with unambiguous invoice requests and rerun the specialist routing checks before comparing versions.",
+    "steps": [
+      "A question about spending needs the user's transactions. An invoice request needs line items instead.",
+      "The router chooses the specialist or sequence of specialists. A successful response alone doesn't tell us whether it chose correctly.",
+      "The memory query considers up to 200 recent records for this user. Similarity ranking filters those candidates down to at most five.",
+      "Specialists return a budget, analysis or invoice. The evaluation checks the result rather than counting HTTP responses."
+    ],
+    "source": "https://github.com/ShashwatSolanki/finmate/blob/9cd9fbc24cf6f1944107de00db5f3d481b715d17/backend/app/rag/memory_store.py#L31-L36",
+    "code": "select(MemoryChunk)\n.where(MemoryChunk.user_id == user_id)\n.order_by(MemoryChunk.created_at.desc())\n.limit(200)",
+    "annotation": "Narrow the search before embedding. It bounds the work, but older facts can fall outside the window.",
+    "proof": "117 of 120 synthetic tasks completed",
+    "method": "First full-system evaluation, commit 4a3f009, with retrieval and agent orchestration enabled and final synthesis off. Each group contained 40 tasks. These are automated task checks, not financial advice accuracy or model training metrics.",
+    "evidence": [
+      [
+        "Read the evaluation",
+        "https://github.com/ShashwatSolanki/finmate/blob/9cd9fbc24cf6f1944107de00db5f3d481b715d17/docs/evaluation.md#L180-L182"
+      ],
+      [
+        "Synthesis pilot",
+        "https://github.com/ShashwatSolanki/finmate/blob/9cd9fbc24cf6f1944107de00db5f3d481b715d17/docs/evaluation.md#L157"
+      ]
+    ],
+    "charts": {
+      "Tasks completed": [
+        [
+          "Numerical",
+          40,
+          "/ 40"
+        ],
+        [
+          "Memory",
+          40,
+          "/ 40"
+        ],
+        [
+          "Routing",
+          37,
+          "/ 40"
+        ]
+      ],
+      "Routing checks": [
+        [
+          "Execution path",
+          39,
+          "/ 40"
+        ],
+        [
+          "Specialist sequence",
+          18,
+          "/ 20"
+        ],
+        [
+          "Invoice present",
+          18,
+          "/ 19"
+        ]
+      ]
+    }
+  },
+  "vedant": {
+    "role": "ISRO · Space Applications Centre · Research Intern",
+    "issue": "A terrain sample is inexpensive on its own. Repeat it along a full circle of rays and an interactive map can stop feeling interactive.",
+    "choice": "Batch the terrain samples rather than treating each point as a separate request. A denser viewshed can resolve narrower features, but requires more work per view.",
+    "next": "Profile sampling and rendering separately at different radii to identify where increasing resolution costs the most.",
+    "steps": [
+      "Choose an observer, height and radius. The demo on the homepage takes just one slice through the terrain.",
+      "Sample elevations along rays in batches. A full viewshed repeats the calculation around the observer.",
+      "A near ridge can hide a valley without hiding a distant summit. Test whether terrain interrupts each line of sight.",
+      "Render visible and hidden regions on the globe. The same terrain data also supports elevation profiles and slope measurements."
+    ],
+    "proof": "25% improvement in interactive visualization performance",
+    "method": "Reported internship result for 3D rendering and raster handling at ISRO. The portfolio demo is illustrative; it does not reproduce the original workload."
+  },
+  "ridam": {
+    "role": "ISRO · My contribution included registration, the PostgreSQL schema, indexing and search.",
+    "issue": "A satellite dataset can be present on disk yet hard to find. Operators need to identify the product and check when its imagery last arrived.",
+    "choice": "Separate metadata, product settings and pyramid configuration, then index searchable fields. Indexes add write and storage costs when imagery is registered.",
+    "next": "Compare query plans and ingestion costs on a representative dataset before adding another index.",
+    "steps": [
+      "Registration captures the dataset's metadata separately from product and pyramid settings.",
+      "A Node.js API lets operators search and update catalogue records without opening raster files.",
+      "PostgreSQL indexes make common metadata lookups easier to serve. Each index also has to be maintained on writes.",
+      "The dashboard groups entries by day and by pool. An unexpected gap can point to an ingestion problem."
+    ]
+  },
+  "reconai": {
+    "role": "My work · Rule-based matching and a separate investigation path for exceptions.",
+    "issue": "A matching transaction reference does not guarantee a correct settlement. Multiple records can refer to the same payment.",
+    "choice": "Check for missing and duplicate settlements before comparing amounts. Keep the model out of the write path and escalate risky cases for review.",
+    "next": "Evaluate on a larger independently labeled set with different exception frequencies before generalizing from this small fixture.",
+    "steps": [
+      "Payment and settlement records share a reference. The fixture includes missing, duplicate, partial and mismatched settlements.",
+      "Match references first. A duplicate must be flagged even when one of its entries has the expected amount.",
+      "Only exceptions enter investigation. A proposed explanation cannot directly change a financial record.",
+      "In the controlled evaluation, one exception resolved automatically and the other three went to a reviewer."
+    ],
+    "source": "https://github.com/ShashwatSolanki/reconai/blob/8a0e6bfcc74902a6bc786335a2a7eccea1d95f54/app/services/reconciliation_engine.py#L36-L49",
+    "code": "if len(matching_settlements) > 1:",
+    "annotation": "Check the count first. A single correct amount could otherwise hide a duplicate payment.",
+    "proof": "96 matched · 4 exceptions",
+    "method": "100 synthetic records with known ground truth, seed 42. All four expected exceptions were identified, one was automatically resolved and three were escalated. The match rate describes this fixture, not real-world accuracy.",
+    "evidence": [
+      [
+        "Evaluation report",
+        "https://github.com/ShashwatSolanki/reconai/blob/8a0e6bfcc74902a6bc786335a2a7eccea1d95f54/reports/evaluation.md"
+      ]
+    ],
+    "charts": {
+      "Reconciliation": [
+        [
+          "Matched",
+          96,
+          "records"
+        ],
+        [
+          "Flagged",
+          4,
+          "records"
+        ]
+      ],
+      "Exception outcomes": [
+        [
+          "Resolved automatically",
+          1,
+          "record"
+        ],
+        [
+          "Human review",
+          3,
+          "records"
+        ]
+      ]
+    }
+  }
+}

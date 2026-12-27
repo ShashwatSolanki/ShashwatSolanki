@@ -55,6 +55,13 @@ async function check(page, home) {
     }), 'Layout at ' + width);
   }
   assert.equal(await el('#projects .project').count(), 12);
+  assert.equal(await el('.project-entry > a').count(), 12);
+  assert.equal(await el('#experience + #playground').count(), 1);
+  assert.equal(await el('#building a').count(), 3);
+  assert.match(await el('meta[property="og:image"]').getAttribute('content'), /portfolio-preview\.png\?v=\w{12}$/);
+  await click('.milestones summary');
+  assert.equal(await el('.milestones[open] .row').count(), 4);
+  await click('.milestones summary');
   assert.equal(await el('.gallery img').count(), 0);
   await el('#mast').press('End');
   assert.equal(await text('#visible'), 'Summit visible');
@@ -120,7 +127,9 @@ async function check(page, home) {
     await item.click();
     const title = await item.locator('b').textContent();
     assert.equal(await text('#title'), title);
-    urls.push([title, await el('.case-link').evaluate(a => a.href)]);
+    const url = await el('#details .case-link').evaluate(a => a.href);
+    assert.equal(url, await item.evaluate(button => button.nextElementSibling.href));
+    urls.push([title, url]);
     const image = el('.gallery img');
     if (await image.count()) {
       const count = Number((await text('.gallery output')).split(' ')[2]);
@@ -137,6 +146,30 @@ async function check(page, home) {
     await page.goto(url);
     assert.equal(await text('h1'), name);
     assert.equal(await el('.flow li').count(), 4);
+    const key = url.split('/').at(-2);
+    assert.equal(await el('link[rel=canonical]').getAttribute('href'),
+      'https://shashwatsolanki.github.io/ShashwatSolanki/projects/' + key + '/');
+    if (['aegis','finmate','docksmith','reconai','vedant','ridam'].includes(key)) {
+      assert.equal(await el('.journal dd').count(), 3);
+      await click('.tour-play');
+      assert.equal(await text('.tour-play'), 'Pause');
+      await click('.tour-play');
+      await click('.tour button:last-child');
+      assert.equal(await text('.tour span'), '2 / 4');
+      await el('[data-step]').last().click();
+      assert.equal(await text('.tour span'), '4 / 4');
+      assert.equal(await text('.tour p'), await el('[data-step]').last().getAttribute('data-step'));
+    }
+    if (['aegis','finmate','docksmith','reconai'].includes(key)) {
+      assert(await el('.bar meter').count() >= 2);
+      for (const metric of await el('.metrics button').all()) {
+        await metric.click();
+        assert.equal(await el('[data-metric]:visible').getAttribute('data-metric'), await metric.innerText());
+      }
+      await click('.source summary');
+      assert(await el('.source pre').isVisible());
+      if (await el('.source img').count()) await el('.source img').evaluate(img => img.decode());
+    }
     assert.equal(await el('header .jump').evaluate(a => a.href), home + '#archive');
     if (await el('.gallery img').count()) await el('.gallery img').evaluate(img => img.decode());
     for (const width of [320, 960]) {

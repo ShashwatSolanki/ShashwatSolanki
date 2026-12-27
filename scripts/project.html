@@ -6,6 +6,15 @@
   <base href="../../">
   <title>$name | Shashwat Solanki</title>
   <meta name="description" content="$summary">
+  <link rel="icon" href="assets/ss.svg" type="image/svg+xml">
+  <link rel="canonical" href="https://shashwatsolanki.github.io/ShashwatSolanki/projects/$slug/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="$name | Shashwat Solanki">
+  <meta property="og:description" content="$summary">
+  <meta property="og:url" content="https://shashwatsolanki.github.io/ShashwatSolanki/projects/$slug/">
+  <meta property="og:image" content="https://shashwatsolanki.github.io/ShashwatSolanki/assets/portfolio-preview.png">
+  <meta property="og:image:alt" content="Shashwat Solanki, backend and systems engineer in Bengaluru">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="styles.css">
   <script>
     try {
@@ -32,12 +41,15 @@
     <p class="period">$period</p>
     <h1>$name</h1>
     <div class="tech">$tech</div>
+    $intro
     <p>$description</p>
     <div class="case-actions">$links<button id="copy-link">Copy link</button></div>
-    <div id="captures"></div>
+    $result
     <h2>How it <em>works</em></h2>
     <ol class="flow" aria-label="Architecture">$flow</ol>
+    <div id="captures"></div>
     <h2>Engineering <em>decisions</em></h2>
+    $notes
     <ul class="decisions">$points</ul>
   </main>
   <footer class="wrap">

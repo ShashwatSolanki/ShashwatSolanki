@@ -30,7 +30,7 @@ const PROJECTS = {
     "period": "Mar – Apr 2026",
     "category": ["Systems"],
     "summary": "A container image builder and runtime written in Go",
-    "desc": "Two builds can start with identical files and still produce different layer hashes. The culprit can be as small as a timestamp inside a tar archive. My part of Docksmith covered the build file parser, reproducible archives and the Linux runtime.",
+    "desc": "Docksmith builds and runs container images in Go without invoking Docker. One of the hardest parts was making sure a second build could recognize an unchanged layer.",
     "points": [
       "The parser retains the original instruction and line number so a failed build can point to the offending line.",
       "I sorted paths and normalized timestamps and ownership so unchanged layers produce the same SHA-256 hash. The builder can then reuse the cached layer.",
@@ -72,7 +72,7 @@ const PROJECTS = {
     "summary": "Project management for teams sharing one database",
     "desc": "In Aegis, two companies share a database schema without sharing their projects. Each request carries the identity of the organization all the way to the database query.",
     "points": [
-      "I used JWT authentication with refresh token rotation. Role checks distinguish administrators, project managers and team members within each organization.",
+      "I used expiring JWT access tokens and separate permissions for owners, administrators and members. Only an owner can change workspace roles.",
       "The React dashboard shows tasks, comments and project activity.",
       "PostgreSQL transactions keep task updates consistent. An audit log records changes, and soft deletion preserves the underlying records."
     ],

@@ -19,24 +19,39 @@ function updateTime() {
 updateTime();
 setInterval(updateTime, 15000);
 
-const resumeProjects = ['finmate', 'aegis', 'docksmith', 'vedant', 'ridam'];
+const resumeProjects = ['aegis', 'docksmith', 'finmate', 'vedant', 'reconai', 'ridam'];
 const projectOrder = [...resumeProjects, ...Object.keys(PROJECTS).filter(key => !resumeProjects.includes(key))];
 
 function renderProjects(category) {
   index.replaceChildren();
+  let secondary = false;
   for (const key of projectOrder) {
     const project = PROJECTS[key];
     if (category !== 'All' && !project.category.includes(category)) continue;
+    if (!secondary && !resumeProjects.includes(key)) {
+      const heading = document.createElement('h3');
+      heading.textContent = 'Other projects & coursework';
+      index.append(heading);
+      secondary = true;
+    }
+    const row = document.createElement('div');
+    row.className = 'project-entry';
+    const link = document.createElement('a');
+    link.href = projectURL(key);
+    link.textContent = '↗';
+    link.title = 'Open ' + project.name + ' case study';
+    link.setAttribute('aria-label', link.title);
     const button = document.createElement('button');
     button.className = 'project';
     button.dataset.open = key;
+    button.title = 'Quick view: ' + project.name;
     button.setAttribute('aria-haspopup', 'dialog');
     button.innerHTML = `
       <b>${project.name}</b>
       <small>${project.summary}</small>
-      <small>${project.tags.slice(0, 2).join(' · ')}</small>
-      <span aria-hidden="true">↗</span>`;
-    index.append(button);
+      <small>${project.tags.slice(0, 2).join(' · ')}</small>`;
+    row.append(button, link);
+    index.append(row);
   }
 }
 
@@ -147,4 +162,10 @@ for (const modal of document.querySelectorAll('dialog')) {
 function projectURL(key) {
   const base = location.protocol === 'file:' ? 'https://shashwatsolanki.github.io/ShashwatSolanki/' : '';
   return base + 'projects/' + key + '/';
+}
+
+if (location.protocol === 'file:') {
+  for (const link of document.querySelectorAll('a[href^="projects/"]')) {
+    link.href = projectURL(link.getAttribute('href').split('/')[1]);
+  }
 }

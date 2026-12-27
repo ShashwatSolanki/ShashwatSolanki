@@ -3,8 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Shashwat Solanki | Backend Engineer</title>
+  <title>Shashwat Solanki | Backend &amp; Systems Engineer</title>
   <meta name="description" content="Backend engineer in Bengaluru. My projects include a container runtime in Go, satellite imagery tools for ISRO and software for financial reconciliation.">
+  <link rel="icon" href="assets/ss.svg" type="image/svg+xml">
+  <link rel="canonical" href="https://shashwatsolanki.github.io/ShashwatSolanki/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Shashwat Solanki | Backend &amp; Systems Engineer">
+  <meta property="og:description" content="My work on terrain visualization at ISRO, a container runtime in Go and multi-tenant APIs.">
+  <meta property="og:url" content="https://shashwatsolanki.github.io/ShashwatSolanki/">
+  <meta property="og:image" content="https://shashwatsolanki.github.io/ShashwatSolanki/assets/portfolio-preview.png">
+  <meta property="og:image:alt" content="Shashwat Solanki, backend and systems engineer in Bengaluru">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="assets/newsreader-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <!-- GitHub Pages adds content versions to local files during deployment. -->
   <link rel="stylesheet" href="styles.css">
@@ -54,8 +63,10 @@
   <main class="wrap">
     <section class="intro" aria-labelledby="name">
       <div>
+        <a href="#contact" class="available">Open to backend &amp; systems roles</a>
         <h1 id="name">Shashwat <em>Solanki</em></h1>
-        <p>I'm a backend engineer studying computer science at <a href="#education">PES University</a> in Bengaluru. I built terrain analysis tools at <a href="#experience">ISRO</a>. These days, I'm working on <button data-open="finmate" aria-haspopup="dialog">FinMate</button>, a personal finance assistant.</p>
+        <p>I study computer science at <a href="#education">PES University</a> in Bengaluru. At <a href="#experience">ISRO</a>, I improved interactive visualization performance by <strong>25%</strong>. I helped build a container runtime in Go and I'm now building <a href="projects/finmate/">FinMate</a>, a personal finance assistant.</p>
+        <div class="stack">Go · Python · FastAPI · PostgreSQL · Linux</div>
         <div class="social">
           <a class="resume" href="assets/Shashwat-Solanki-Resume.pdf" target="_blank" rel="noopener" title="Open résumé (PDF)">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
@@ -125,6 +136,7 @@
             </div>
           </div>
           <p>At ISRO, I built a tool to see what a ridge hides. Drag the observer or the flag to test a different line of sight.</p>
+          <a class="case-link" href="projects/vedant/">Read the ISRO case study ↗</a>
         </article>
         <article id="demo-docksmith">
           <h3><button data-open="docksmith" aria-haspopup="dialog">Docksmith <span>↗</span></button><small>Go · Linux</small></h3>
@@ -141,9 +153,56 @@
               <button id="compile">Rebuild <span aria-hidden="true">↻</span></button>
             </form>
           </div>
-          <p>I built a container runtime in Go. Edit the sample file and rebuild to see which layers Docksmith can reuse.</p>
+          <p>I worked on the parser, layer archives and Linux runtime. Edit the sample file and rebuild to see which layers Docksmith can reuse.</p>
+          <a class="case-link" href="projects/docksmith/">Build benchmark: 53.28 → 22.27 ms ↗</a>
         </article>
       </div>
+      <div class="spotlight">
+        <div><h3><a href="projects/aegis/">Aegis <span>↗</span></a></h3><small>FastAPI · PostgreSQL</small></div>
+        <p>How do two companies share a database without sharing their projects? I built tenant-scoped queries and tested the boundary with separate accounts.</p>
+        <a class="case-link" href="projects/aegis/">See the API tests →</a>
+      </div>
+    </section>
+
+    <section id="experience">
+      <h2>Professional <em>experience</em></h2>
+      <div class="timeline">
+        <div class="row">
+          <h3>PES University<small>Teaching Assistant</small></h3>
+          <p>For Design &amp; Analysis of Algorithms, I hosted HackerRank contests, helped students debug their projects, graded assignments and conducted oral exams.</p>
+          <small>Jan – May 2026</small>
+        </div>
+        <div class="row">
+          <h3>ISRO<small>Research Intern</small></h3>
+          <p>At the Space Applications Centre in Ahmedabad, I built tools to catalogue satellite imagery in <a href="projects/ridam/">RIDaM</a> and analyze terrain in <a href="projects/vedant/">Vedant</a>. I improved interactive visualization performance by 25% by optimizing 3D rendering and raster data handling.</p>
+          <small>Jul – Aug 2025</small>
+        </div>
+      </div>
+      <details class="milestones">
+        <summary>Project and university milestones</summary>
+        <div class="timeline">
+        <div class="row">
+          <h3>Backend systems<small>Personal projects</small></h3>
+          <p>I built a reproducible container builder in <a href="projects/docksmith/">Docksmith</a> and explored how to keep organizations' data separate in <a href="projects/aegis/">Aegis</a>.</p>
+          <small>Mar – Aug 2026</small>
+        </div>
+        <div class="row">
+          <h3>HID Buildathon<small>Finalist</small></h3>
+          <p>Our biometric anti-spoofing prototype reached the top 10. <a href="#achievements">More competitions ↓</a></p>
+          <small>2026</small>
+        </div>
+        <div class="row">
+          <h3>FinMate<small>Personal project</small></h3>
+          <p>I started <a href="projects/finmate/">FinMate</a> to explore how a personal finance assistant can remember previous conversations.</p>
+          <small>Aug 2025 – Present</small>
+        </div>
+        <div class="row">
+          <h3>PES University<small>Computer Science</small></h3>
+          <p>I started my B.Tech in Bengaluru. One of my first group projects was a visual <a href="projects/nqueen/">N-Queen Solver</a>.</p>
+          <small>Aug 2023</small>
+        </div>
+        </div>
+      </details>
     </section>
 
     <section id="playground" aria-labelledby="play-title">
@@ -176,6 +235,11 @@
 
     <section id="notebook" aria-labelledby="notes-title">
       <div class="heading"><h2 id="notes-title">Engineering <em>notebook</em></h2></div>
+      <div id="building">
+        <h3>Currently building <em><a href="projects/finmate/">FinMate ↗</a></em></h3>
+        <p>In a 120-task synthetic evaluation, the assistant completed every numerical and memory task. All three misses involved routing. <a href="projects/finmate/">What went wrong?</a></p>
+        <small>Development log · 3 Nov 2026 · <a href="https://github.com/ShashwatSolanki/finmate/commit/52e74388">Clarified market quote audit messages ↗</a></small>
+      </div>
       <details id="note-docksmith">
         <summary><span>Why did the same files produce different layer hashes?</span><small>Docksmith</small></summary>
         <div>
@@ -183,6 +247,14 @@
           <p>The input to SHA-256 is a tar archive. Before each file's contents, tar writes a header with its path, owner and modification time. Change a timestamp in that header and you've changed the input, even if the greeting hasn't changed at all.</p>
           <p>In Docksmith, I sorted paths before archiving them and normalized timestamps and ownership. That gives identical layers a stable byte order and a stable identity. There's a limit to the trick: if a build step writes the current time <em>into</em> the file, that's a real content change.</p>
           <a href="#demo-docksmith">Try a rebuild ↑</a>
+        </div>
+      </details>
+      <details id="note-aegis">
+        <summary><span>Why did four clients get less done than one?</span><small>Aegis</small></summary>
+        <div>
+          <p>I sent 200 authenticated requests for the same project list through the local FastAPI test client. With one worker, the median was 2.94 ms. With four, it climbed to 12.20 ms, and total throughput fell slightly.</p>
+          <p>This test includes the client, database and application in one process. It tells me how this harness behaves under contention, but it doesn't isolate the bottleneck. Before changing the API, I'd measure it over HTTP with PostgreSQL and a representative mix of tenants.</p>
+          <a href="projects/aegis/">Read the test setup ↗</a>
         </div>
       </details>
       <details id="note-vedant">
@@ -205,53 +277,6 @@
       </details>
     </section>
 
-    <section id="activity" aria-labelledby="activity-title">
-      <div class="heading">
-        <h2 id="activity-title">GitHub <em>activity</em></h2>
-        <a class="jump" href="https://github.com/ShashwatSolanki">GitHub ↗</a>
-      </div>
-      <div id="calendar" tabindex="0" role="group" aria-label="Daily contributions. Use arrow keys to explore dates." aria-describedby="calendar-info"></div>
-      <div class="activity-footer">
-        <output id="calendar-info"></output>
-        <span class="legend">Less <i></i><i data-level="1"></i><i data-level="2"></i><i data-level="3"></i><i data-level="4"></i> More</span>
-      </div>
-    </section>
-
-    <section id="experience">
-      <h2>Experience <em>&amp; milestones</em></h2>
-      <div class="timeline">
-        <div class="row">
-          <h3>Backend systems<small>Personal projects</small></h3>
-          <p>I built a reproducible container builder in <button data-open="docksmith">Docksmith</button> and explored how to keep organizations' data separate in <button data-open="aegis">Aegis</button>.</p>
-          <small>Mar – Aug 2026</small>
-        </div>
-        <div class="row">
-          <h3>PES University<small>Teaching Assistant</small></h3>
-          <p>For Design &amp; Analysis of Algorithms, I hosted HackerRank contests, helped students debug their projects, graded assignments and conducted oral exams.</p>
-          <small>Jan – May 2026</small>
-        </div>
-        <div class="row">
-          <h3>HID Buildathon<small>Finalist</small></h3>
-          <p>Our biometric anti-spoofing prototype reached the top 10. <a href="#achievements">More competitions ↓</a></p>
-          <small>2026</small>
-        </div>
-        <div class="row">
-          <h3>FinMate<small>Personal project</small></h3>
-          <p>I started <button data-open="finmate">FinMate</button> to explore how a personal finance assistant can remember previous conversations.</p>
-          <small>Aug 2025 – Present</small>
-        </div>
-        <div class="row">
-          <h3>ISRO<small>Research Intern</small></h3>
-          <p>At the Space Applications Centre in Ahmedabad, I built tools to catalogue satellite imagery in <button data-open="ridam">RIDaM</button> and analyze terrain in <button data-open="vedant">Vedant</button>. I improved interactive visualization performance by 25% by optimizing 3D rendering and raster data handling.</p>
-          <small>Jul – Aug 2025</small>
-        </div>
-        <div class="row">
-          <h3>PES University<small>Computer Science</small></h3>
-          <p>I started my B.Tech in Bengaluru. One of my first group projects was a visual <button data-open="nqueen">N-Queen Solver</button>.</p>
-          <small>Aug 2023</small>
-        </div>
-      </div>
-    </section>
     <section id="about">
       <h2>About <em>me</em></h2>
       <div class="row" id="education">
@@ -288,6 +313,18 @@
           <div><h3>Systems &amp; tools</h3><p>Git, Docker, Kubernetes, Linux, Wireshark</p></div>
         </div>
       </details>
+    </section>
+
+    <section id="activity" aria-labelledby="activity-title">
+      <div class="heading">
+        <h2 id="activity-title">GitHub <em>activity</em></h2>
+        <a class="jump" href="https://github.com/ShashwatSolanki">GitHub ↗</a>
+      </div>
+      <div id="calendar" tabindex="0" role="group" aria-label="Daily contributions. Use arrow keys to explore dates." aria-describedby="calendar-info"></div>
+      <div class="activity-footer">
+        <output id="calendar-info"></output>
+        <span class="legend">Less <i></i><i data-level="1"></i><i data-level="2"></i><i data-level="3"></i><i data-level="4"></i> More</span>
+      </div>
     </section>
   </main>
   <footer id="contact" class="wrap">
